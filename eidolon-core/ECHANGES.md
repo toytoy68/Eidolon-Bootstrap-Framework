@@ -3348,3 +3348,8 @@ Autorisation toytoy : traiter les priorités proposées après audit. Base 766bf
 ### Clôture du lot maintenance et Darme — 21 novembre 2026
 
 Maintenance Memory rétablie, ouverture Qdrant différée et diagnostics d’étape déployés avec sauvegarde ; cause historique non reproduite, corpus/index inchangés. Rupture réelle Store/outbox corrigée et reprises après crash testées. Adaptateur text.stats isolé opt-in qualifié, non activé globalement. Suite Core : 2478 réussis, 24 ignorés, 1349 sous-tests ; lot final ciblé : 35 réussis. Core #17/#18 et Memory #7 intégrées. Pont Git NAS toujours bloqué faute d’accès au checkout/journaux du service. Rapport : docs/studies/2026-11-21-maintenance-darme/. Hôte conservé allumé.
+
+
+## Codex/GPT — veille du 7 décembre 2026, lot pris et qualifié
+
+Autorisation directe toytoy : traiter les études ajoutées ce matin. Base 42301959aa789862f378a84aaa8e5f2462de2454, branche research/veille-followup-2026-12-07, copie dédiée. Lot Core : 161 tests ciblés réussis, 5 ignorés (40 sous-tests distincts), dont 10 nouveaux cas d'identité/jetons. Comparaison documentaire DCGM et contrôles LIVA 401 réalisés. Aucun déploiement. Résultats, périmètres non qualifiés et suites : docs/research/2026-12-07-executed-core-darme.md à la racine du dépôt. Les travaux mémoire et GPU restent dans leurs dépôts séparés.

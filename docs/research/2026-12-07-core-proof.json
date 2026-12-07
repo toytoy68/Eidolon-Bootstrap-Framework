@@ -1,0 +1,42 @@
+{
+  "baseline_commit": "42301959aa789862f378a84aaa8e5f2462de2454",
+  "baseline": {
+    "passed": 116,
+    "skipped": 5,
+    "subtests": 22,
+    "tests": [
+      "test_actions.py",
+      "test_darme_permissions.py",
+      "test_research_pause_binding.py",
+      "test_research_pauses.py",
+      "test_sandbox_tools.py",
+      "test_conversation_store.py",
+      "test_comm_credentials.py",
+      "test_runtime_snapshot_g277.py"
+    ]
+  },
+  "additional": {
+    "passed": 45,
+    "subtests": 18,
+    "new_cases": 10,
+    "tests": [
+      "test_veille_identity_20261207.py",
+      "test_profile_registry.py",
+      "test_profile_registry_probes.py"
+    ]
+  },
+  "liva_mcp": [
+    {
+      "case": "missing_token",
+      "status": 401,
+      "advertises_auth": true
+    },
+    {
+      "case": "synthetic_invalid_token",
+      "status": 401,
+      "advertises_auth": true
+    }
+  ],
+  "runtime_authentication": "OAuth revocation and cross-profile LIVA integration not tested",
+  "production_changed": false
+}

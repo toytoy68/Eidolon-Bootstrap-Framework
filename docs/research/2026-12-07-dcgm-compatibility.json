@@ -1,0 +1,51 @@
+{
+  "schema": "eidolon/dcgm-compatibility/1",
+  "from": "4.9.0",
+  "to": "4.10.0",
+  "old_sha": "df564f85bdd3fa92f9591bffac89d92b9a0317cf",
+  "new_sha": "a9a2cb954848b63e18c65334c0f52978176ec3aa",
+  "removed": [
+    "DCGM_FI_PROF_PCIE_TX_BYTES",
+    "DCGM_FI_PROF_PCIE_RX_BYTES",
+    "DCGM_FI_PROF_NVLINK_TX_BYTES",
+    "DCGM_FI_PROF_NVLINK_RX_BYTES"
+  ],
+  "added": [
+    "DCGM_FI_PROF_PCIE_TX_BYTES_PER_SECOND",
+    "DCGM_FI_PROF_PCIE_RX_BYTES_PER_SECOND",
+    "DCGM_FI_PROF_NVLINK_TX_BYTES_PER_SECOND",
+    "DCGM_FI_PROF_NVLINK_RX_BYTES_PER_SECOND"
+  ],
+  "metrics": [
+    {
+      "old": "DCGM_FI_PROF_PCIE_TX_BYTES",
+      "new": "DCGM_FI_PROF_PCIE_TX_BYTES_PER_SECOND",
+      "unit": "bytes_per_second",
+      "type": "gauge",
+      "default_enabled": true
+    },
+    {
+      "old": "DCGM_FI_PROF_PCIE_RX_BYTES",
+      "new": "DCGM_FI_PROF_PCIE_RX_BYTES_PER_SECOND",
+      "unit": "bytes_per_second",
+      "type": "gauge",
+      "default_enabled": true
+    },
+    {
+      "old": "DCGM_FI_PROF_NVLINK_TX_BYTES",
+      "new": "DCGM_FI_PROF_NVLINK_TX_BYTES_PER_SECOND",
+      "unit": "bytes_per_second",
+      "type": "gauge",
+      "default_enabled": false
+    },
+    {
+      "old": "DCGM_FI_PROF_NVLINK_RX_BYTES",
+      "new": "DCGM_FI_PROF_NVLINK_RX_BYTES_PER_SECOND",
+      "unit": "bytes_per_second",
+      "type": "gauge",
+      "default_enabled": false
+    }
+  ],
+  "hardware_support": "not_probed_with_DCGM",
+  "deployed": false
+}

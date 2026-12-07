@@ -34,3 +34,8 @@ Sources :
 - https://github.com/ArtificialAnalysis/aa-agentperf-local
 
 État : **À ÉTUDIER**, et non testé ni intégré.
+
+
+## Exécution du lot autorisé le 7 décembre
+
+Voir [les résultats et limites](2026-12-07-executed-core-darme.md) : 161 tests Core ciblés réussis, 5 ignorés ; contrôles MCP sans jeton et jeton invalide à 401 ; comparaison des collecteurs DCGM. Les intégrations non exécutées restent explicitement à qualifier.
