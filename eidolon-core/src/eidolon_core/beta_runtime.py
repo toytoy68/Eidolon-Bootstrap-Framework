@@ -171,6 +171,11 @@ class BetaRuntime:
                 "file_roots": sorted(p["file_roots"]), "document_formats": list(documents.FORMATS),
                 "document_upload_bytes": documents.UPLOAD_BYTES, "identity_enrolment": self.identity is not None}
 
+    def dialogue_context(self, client):
+        from .dialogue_context import profile_context
+        name, settings = self.profile(client)
+        return profile_context(name, settings, provider_configured=self.provider is not None)
+
     @staticmethod
     def _upload(parameters):
         if (type(parameters) is not dict or set(parameters) != {"name", "data_base64"}

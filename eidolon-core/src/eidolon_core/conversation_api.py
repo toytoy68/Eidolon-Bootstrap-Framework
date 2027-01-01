@@ -345,6 +345,13 @@ class ConversationAPI:
             if inventory_action is not None:
                 data = dict(data, source_action=inventory_action)
         if self.services is not None:
+            if data.get("source_action") is None:
+                if os.environ.get("EIDOLON_AUTO_WEB_EXPLICIT") == "1":
+                    from .auto_web_router import action_id
+                    web_action = action_id(self.services, client["client_id"], client["actor"],
+                        data["conversation_id"], data["client_turn_key"], data["text"])
+                    if web_action is not None:
+                        data = dict(data, source_action=web_action)
             observations = self.services.turn_observations(client["client_id"], data["conversation_id"],
                 data["client_turn_key"], data["text"], data.get("source_action"))
         elif "source_action" in data:
