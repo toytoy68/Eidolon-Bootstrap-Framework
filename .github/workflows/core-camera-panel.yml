@@ -1,0 +1,39 @@
+name: Camera panel update checks
+on:
+  push:
+    branches: [codex/camera-panel-20270101]
+    paths:
+      - 'eidolon-core/desktop/windows/**'
+      - 'eidolon-core/desktop/connected/**'
+      - '.github/workflows/core-camera-panel.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Parse and exercise the reversible update
+        shell: powershell
+        run: |
+          Get-ChildItem eidolon-core/desktop/windows/*.ps1 | ForEach-Object {
+            $tokens=$null; $errors=$null
+            [void][System.Management.Automation.Language.Parser]::ParseFile($_.FullName,[ref]$tokens,[ref]$errors)
+            if ($errors.Count) { throw ($errors | Out-String) }
+          }
+          powershell -NoProfile -File eidolon-core/desktop/windows/test-disable-camera-panel.ps1
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Compile native launchers
+        shell: powershell
+        run: |
+          powershell -NoProfile -File eidolon-core/desktop/windows/build-launcher.ps1 -OutputDirectory "$env:RUNNER_TEMP/camera-panel-build"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Verify camera selection and generated client
+        shell: powershell
+        run: |
+          node --test eidolon-core/desktop/connected/tests/communication.test.js
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          node eidolon-core/desktop/connected/build.js --check
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }

@@ -372,8 +372,17 @@ test('G286: default Windows microphone takes precedence over enumeration order',
  await comm.refresh();assert.equal(comm.state().microphone.selected,'default');
 });
 
-test('G286: PIXY preferred when available, explicit camera choice is respected',async()=>{
- const media=fakeMedia([{kind:'videoinput',deviceId:'other',label:'Other webcam'},{kind:'videoinput',deviceId:'pixy',label:'EMEET PIXY 4K'}]);
- const {comm}=setup({media});await comm.refresh();assert.equal(comm.state().camera.selected,'pixy');
- comm.select('camera','other');await comm.refresh();assert.equal(comm.state().camera.selected,'other');
+test('Camera selection respects OS default and explicit choice without preferring PIXY',async()=>{
+ const media=fakeMedia([{kind:'videoinput',deviceId:'pixy',label:'EMEET PIXY 4K'},{kind:'videoinput',deviceId:'default',label:'Logitech BRIO 4K'}]);
+ const {comm}=setup({media});await comm.refresh();assert.equal(comm.state().camera.selected,'default');
+ comm.select('camera','pixy');await comm.refresh();assert.equal(comm.state().camera.selected,'pixy');
+ assert.equal(media.live(),0);
+});
+
+test('Replacing PIXY with BRIO refreshes the device label without opening a stream',async()=>{
+ const devices=[{kind:'videoinput',deviceId:'pixy',label:'EMEET PIXY 4K'}];
+ const media=fakeMedia(devices);const {comm}=setup({media});await comm.refresh();
+ devices.splice(0,1,{kind:'videoinput',deviceId:'brio',label:'Logitech BRIO 4K'});
+ await comm.refresh();assert.equal(comm.state().camera.selected,'brio');
+ assert.equal(comm.state().camera.devices[0].label,'Logitech BRIO 4K');assert.equal(media.live(),0);
 });

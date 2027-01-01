@@ -3381,3 +3381,7 @@ Signalement toytoy : Eidolon nie l'accès Web et décrit ses capacités avec des
 ### Clôture capacités et Web
 
 Déployé à 17:03 Europe/Paris, contrôle des dates complété à 17:06. Le Web était autorisé mais absent du catalogue transmis au modèle ; un test refusait même après recherche réussie. Capacités du profil désormais fournies par Core, tutoiement pour toytoy, rappel mémoire évité pour les capacités actuelles et résultats Web frais. API réelle : accès Web reconnu malgré l'ancien refus dans l'historique ; recherche finale 4,510 s, liens retournés, aucune alerte. Suite 118 réussis/2 ignorés/34 sous-tests, puis 58 réussis/18 sous-tests pour le contrôle des dates. Extensions locales et quotas préservés, sauvegarde réversible. Rapport : docs/studies/2027-01-01-capabilities-web/README.md.
+
+## Codex/GPT — caméra Brio et fenêtre unique, 1 janvier 2027
+
+Demande toytoy : la Brio 4K remplace la Pixy, et aucun panneau caméra séparé ne doit s'ouvrir automatiquement. Base 28fcd8702008dfebe7e219affc1a22923fac6467, branche codex/camera-panel-20270101. Supprimer le lancement natif automatique du panneau HID Pixy, respecter le choix de caméra sans préférence de marque, fournir un correctif réversible pour l'installation Windows existante. Aucune capture ni commande caméra nécessaire pour ce changement.
