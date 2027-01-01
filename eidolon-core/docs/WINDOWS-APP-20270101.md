@@ -38,7 +38,17 @@ ancienne adresse de VM. Les fichiers personnels sont assemblés hors dépôt et 
 Tests ajoutés : propriété de relance Windows et nettoyage sur fenêtre synthétique,
 chemins avec espaces, refus des entrées d'import invalides, installation fraîche
 avec un appairage synthétique, absence de clé en clair dans le dossier installé.
-Les résultats effectifs du workflow Windows seront consignés après exécution.
+Le [workflow Windows 53153685427](https://github.com/toytoy68/Eidolon-Bootstrap-Framework/actions/runs/53153685427)
+a réussi le 1 janvier 2027 sur le commit `4fbf7218d522d321a8de60c8d27eb34eed26eafc` :
+9 tests Rust réussis, compilation release avec dépendances verrouillées,
+tests du lanceur, du compagnon et de l'import protégé, installation/désinstallation
+par utilisateur et installation fraîche avec configuration synthétique réussies.
+L'artefact public est `eidolon-windows-candidate` (ID `18406788753`).
+
+La vérification séparée sur le serveur a confirmé l'appairage SSH restreint et
+les réponses HTTP 200 de `session_status` et `monitor/status` avec le jeton appairé.
+Aucun service de production n'a été modifié. Le paquet personnel utilise la
+connexion vérifiée et l'installateur issu de ce workflow.
 
 La recette sur le PC reste nécessaire : épinglage, fermeture/réouverture,
 serveur indisponible, reconnexion, tableau de bord et authentification. Ne pas
