@@ -3397,3 +3397,11 @@ Signalement toytoy : salut en 11 s après mise à jour Windows. Base 5ff8654ce88
 ### Clôture maintien du modèle et préchargement
 
 Cause retrouvée sur le tour utilisateur : 13,647 s côté Core, dont environ 10 s de rechargement du runner Ollama après expiration de keep_alive=30m. Champ opérateur keep_alive ajouté, Gemma configuré à -1 et préchargé au démarrage de Core sans conversation fictive. Déployé à 21:17:39 Europe/Paris avec sauvegarde et extensions locales préservées. 96 tests/21 sous-tests réussis ; API réelle après redémarrage : 3,436 s puis 2,119 s, résidence sans expiration d'inactivité confirmée par Ollama. Aucun nouvel installateur Windows requis. Limites et retour arrière : docs/studies/2027-01-01-dialogue-residency/README.md.
+
+## Codex/GPT — connaissance du rôle et des capacités prévues, 1 janvier 2027
+
+Demande toytoy : Eidolon doit connaître les capacités de gestion et de travail prévues. Base b68b972a7c5252ac75e4e27ae7952bb8501889ba ; branche codex/project-awareness-20270101. Réconcilier vision Core/Memory/orchestration et capacités du profil réellement exposées ; intégrer une fiche de projet versionnée au contexte fiable, sans transformer une feuille de route en autorisation. Préserver le parcours social court et les extensions Web locales. Validation du prompt, des permissions et de réponses réelles avant livraison.
+
+### Extension et clôture — création de skills
+
+Demande complémentaire de toytoy : créer des skills selon ses demandes. Ajout de skill.create/list/read au profil propriétaire, génération locale et stockage privé SKILL.md/manifest.json, avec état DRAFT_UNTESTED et dépendances manquantes explicites. Aucun exécuteur automatique de recettes. Fiche du projet raccordée aux capacités réelles. 116 tests et 18 sous-tests réussis, 2 ignorés ; essais Gemma réels puis déploiement réversible en conservant les extensions locales. Création et liste vérifiées sur l’API de production ; relecture qualifiée en copie isolée. La vérification supplémentaire de relecture en production a rencontré une réauthentification du connecteur. Détails et durées sans extrapolation : docs/studies/2027-01-01-project-skills/README.md.

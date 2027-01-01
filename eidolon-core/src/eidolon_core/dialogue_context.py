@@ -10,7 +10,7 @@ import re
 import unicodedata
 
 
-def profile_context(name, settings, *, provider_configured):
+def profile_context(name, settings, *, provider_configured, local_diagnostics_available=False):
     web = settings['web_enabled'] and provider_configured
     return {
         'source': 'core_profile_configuration',
@@ -22,8 +22,15 @@ def profile_context(name, settings, *, provider_configured):
                 'search_in_dialogue': web and os.environ.get('EIDOLON_AUTO_WEB_EXPLICIT') == '1',
                 'request_example': 'cherche sur internet la documentation officielle de Python' if web else None},
         'system_inventory': name == 'toytoy',
+        'local_diagnostics': {'configured': name == 'toytoy' and local_diagnostics_available,
+            'in_dialogue': name == 'toytoy' and local_diagnostics_available and os.environ.get('EIDOLON_LOCAL_ROUTER') == '1',
+            'scope': 'Core host and explicitly allowed services; read-only'},
         'scoped_file_reading': bool(settings['file_roots']),
         'document_upload_and_reading': True,
+        'skills': {'create': name == 'toytoy' and bool(os.environ.get('EIDOLON_SKILL_MODEL_CONFIG')),
+            'list_and_read': name == 'toytoy', 'format': 'SKILL.md', 'status': 'generated_draft_not_executed',
+            'create_example': 'crée un skill pour préparer un diagnostic du serveur',
+            'list_example': 'liste tes skills', 'reuse_example': 'utilise le skill IDENTIFIANT pour ma demande'},
         'arbitrary_shell': False,
         'permissions_changed_by_model': False,
     }
@@ -44,13 +51,15 @@ def capability_question(text):
     value = normalized(text)
     if re.search(r'\bpresente[ -]toi\b|\bqui es[ -]tu\b', value):
         return True
+    if re.search(r'\bque peux[ -]tu faire\b|\bquel est ton role\b|\bpour quoi es[ -]tu con[cç]u\b', value):
+        return True
     own = re.search(r'\b(tu|tes|toi|eidolon)\b', value)
-    topic = re.search(r'\b(capacite\w*|fonction\w*|outils?|acces|web|internet)\b', value)
+    topic = re.search(r'\b(capacite\w*|fonction\w*|outils?|acces|web|internet|roles?|gestion|autonomie|agents?|skills?|prevu\w*|projet)\b', value)
     question = '?' in value or re.search(r'\b(quels?|quelles?|peux|as|sais|dispose\w*)\b', value)
     return bool(own and topic and question)
 
 
 def web_observation_only(text, observations):
     return not historical(text) and any(
-        o.get('source') in ('web.search', 'web.fetch', 'web.research') and o.get('freshness') == 'fresh'
+        o.get('source') in ('web.search', 'web.fetch', 'web.research', 'skill.create', 'skill.list', 'skill.read') and o.get('freshness') == 'fresh'
         for o in observations or ())
