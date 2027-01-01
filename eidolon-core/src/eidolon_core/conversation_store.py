@@ -633,6 +633,25 @@ class ConversationStore:
                 "conversation_id": conversation_id, "items": items, "has_more": len(rows) > limit,
                 "next_after": items[-1]["turn"]["sequence"] if items else after}
 
+    def has_recorded_reply(self, conversation_id, client_turn_key):
+        if not isinstance(client_turn_key,str):return False
+        with self._db() as db:
+            return db.execute('''SELECT 1 FROM turns t JOIN replies r ON r.turn_id=t.turn_id
+                WHERE t.conversation_id=? AND t.client_turn_key=?''',
+                (conversation_id,client_turn_key)).fetchone() is not None
+
+    def recent_user_turns(self, conversation_id, client_turn_key, *, limit=8):
+        """Recent preceding user turns for explicit contextual routing, newest first."""
+        if type(limit) is not int or not 1<=limit<=8:raise ValueError('INVALID_HISTORY_LIMIT')
+        with self._db() as db:
+            current=db.execute('SELECT sequence FROM turns WHERE conversation_id=? AND client_turn_key=?',
+                               (conversation_id,client_turn_key)).fetchone()
+            rows=db.execute('''SELECT t.body,r.body FROM turns t LEFT JOIN replies r ON r.turn_id=t.turn_id
+                WHERE t.conversation_id=? AND t.sequence<? ORDER BY t.sequence DESC LIMIT ?''',
+                (conversation_id,current[0] if current else 9223372036854775807,limit)).fetchall()
+        return [{'text':self._load(t)['text'],'reply_text':(self._load(r) if r else {}).get('model_text')}
+                for t,r in rows]
+
     def previous_reply(self, conversation_id, client_turn_key):
         """Immediate predecessor, also stable when the current turn is replayed."""
         with self._db() as db:

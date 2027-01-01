@@ -452,6 +452,9 @@ class BetaRuntime:
                 if row["action"].startswith("document."):
                     parameters = {"name": result["name"], "sha256": result["sha256"]}
                 content = encode({"action": row["action"], "parameters": parameters, "result": result})
+                if row['action']=='web.search':
+                    from .web_reply_guard import bounded_search
+                    content=encode(bounded_search(parameters,result))
                 observation = {"source": row["action"], "reference": "action-"+action_id,
                     "state": "UNVERIFIED", "observed_at": result.get("observed_at", view["proposal"]["created_at"]),
                     "text": ("Observation système locale : " + datetime.fromisoformat(result["observed_at"]).astimezone(timezone.utc).strftime("%Y-%m-%d %H:%M:%S UTC") + ".\n" if row["action"] == "system.inventory"
