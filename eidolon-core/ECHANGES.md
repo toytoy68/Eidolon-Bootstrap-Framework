@@ -3373,3 +3373,11 @@ Signalement toytoy : « salut ! » prend 13–14 s, rappelle des notes sans rapp
 ### Clôture latence des salutations
 
 Déployé à 16:53 Europe/Paris : rappel mémoire évité pour les salutations seules, prompt court avec personnalité complète et deux échanges récents maximum ; même Gemma 4 26B, thinking désactivé. API de production appairée : bonjour 3,292 s, salut avec historique 2,155 s, sans source hors sujet ni suffixe parasite. Suite 111 réussis/2 ignorés/34 sous-tests puis 20 tests sociaux réussis après ajout du cas HTML signalé. Inventaire : occupation GPU tous processus et affectation modèle/GPU non mesurée explicites. Les questions avec rappel restent plus lentes (11,077 s mesurées) ; aucune promesse globale de 2 s. Rapport : docs/studies/2027-01-01-dialogue-latency/README.md ; sauvegarde réversible et extensions Web préservées.
+
+## Codex/GPT — capacités réelles, Web et tutoiement, 1 janvier 2027
+
+Signalement toytoy : Eidolon nie l'accès Web et décrit ses capacités avec des notes anciennes ; demande explicite « accès web activer stp ». Base 4bd3c9c1be83c5ad069b6edf3f2dfc0e2d3ac9db, branche codex/capabilities-web-20270101. Vérifier les permissions et le routeur installés, tester une recherche réelle, transmettre au modèle les capacités de son profil depuis Core et conserver le tutoiement. Ne pas élargir les permissions à partir d'une déclaration du modèle ou d'une mémoire.
+
+### Clôture capacités et Web
+
+Déployé à 17:03 Europe/Paris, contrôle des dates complété à 17:06. Le Web était autorisé mais absent du catalogue transmis au modèle ; un test refusait même après recherche réussie. Capacités du profil désormais fournies par Core, tutoiement pour toytoy, rappel mémoire évité pour les capacités actuelles et résultats Web frais. API réelle : accès Web reconnu malgré l'ancien refus dans l'historique ; recherche finale 4,510 s, liens retournés, aucune alerte. Suite 118 réussis/2 ignorés/34 sous-tests, puis 58 réussis/18 sous-tests pour le contrôle des dates. Extensions locales et quotas préservés, sauvegarde réversible. Rapport : docs/studies/2027-01-01-capabilities-web/README.md.
