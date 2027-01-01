@@ -1,0 +1,16 @@
+{
+  "schema": "eidolon-tool-description/1",
+  "name": "system.inventory",
+  "version": "1",
+  "description": "Lire la configuration matérielle actuelle de l'hôte Core et les modèles Ollama chargés.",
+  "parameters": {},
+  "implementation": "eidolon_core.system_inventory.collect",
+  "adapter": "BetaRuntime",
+  "effect": "read_only",
+  "profile": "toytoy",
+  "scope": "core_host",
+  "freshness_seconds": 60,
+  "receipt": "profile_actions",
+  "automatic_dialogue_routing": "Questions sur le matériel propre d'Eidolon, hors historique seul ; source explicitement attachée prioritaire.",
+  "limits": ["Aucune commande ou cible fournie par le modèle", "Pas de lecture des secrets", "Aucun redémarrage ni modification système", "Un champ indisponible reste inconnu", "Ne décrit pas les autres machines", "Ne fournit pas la correspondance modèle/GPU"]
+}

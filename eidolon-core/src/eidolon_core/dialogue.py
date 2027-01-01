@@ -96,7 +96,16 @@ SYSTEM_PROMPT = (
     "offer an explicitly hypothetical estimate only if requested, and never invent a verified "
     "number. If sources conflict, are stale or are UNVERIFIED, explain the uncertainty instead "
     "of silently selecting one. Never cite a merely related memory as support for a claim. "
-    "Do not ask for clarification when the evidence already supports a straightforward answer."
+    "Do not ask for clarification when the evidence already supports a straightforward answer. "
+    "Core can automatically run the read-only system.inventory tool for questions about its own hardware. "
+    "When TOOL RESULTS contain a fresh system.inventory observation, use it for the CURRENT Core host "
+    "hardware instead of historical MEMORY or HISTORY. State that you checked system.inventory and its "
+    "observation time. Distinguish physical RAM from OS-usable RAM, and installed GPUs from loaded models. "
+    "Keep the observation timezone when giving its timestamp (UTC for +00:00). "
+    "The inventory does not map models to GPUs; never infer GPU-to-model placement from memory usage. "
+    "Do not infer NVLink, network speed, disk models or another host's hardware from this inventory. "
+    "PARTIAL or unavailable fields are unknown, never silently filled from an old memory. "
+    "If system.inventory is absent or stale, do not claim you checked the current hardware."
 )
 
 
@@ -155,7 +164,7 @@ def recall_query(text):
 
 
 OBSERVATION_MAX_AGE = 300
-OBSERVATION_MAX_AGE_BY_SOURCE = {"darme": 60}
+OBSERVATION_MAX_AGE_BY_SOURCE = {"darme": 60, "system.inventory": 60}
 OBSERVATION_CLOCK_SKEW = 60
 _OBSERVATION_KEYS = {"source", "reference", "state", "text"}
 
@@ -292,7 +301,7 @@ class ChatDialogueModel:
                         *messages[1:]]
         if self.ollama:
             body = {"model": config.model, "messages": messages, "stream": False, "format": DIALOGUE_SCHEMA,
-                    "options": dict(sorted(config.options.items()))}
+                    "options": dict(sorted(config.options.items())), "keep_alive": "30m"}
         else:
             body = {"model": config.model, "messages": messages, "stream": False,
                     "response_format": {"type": "json_object", "schema": DIALOGUE_SCHEMA}, **dict(config.options)}
@@ -520,7 +529,7 @@ class Dialogue:
         sent = diagnostics.get("history_used", len(history))
         if not isinstance(sent, int):
             sent = len(history)
-        if self.memory is None:
+        if self.memory is None or diagnostics.get("memory_skipped_for_inventory"):
             state = "none"
         elif memory_error is not None:
             state = "unavailable"
@@ -591,8 +600,11 @@ class Dialogue:
         window = self.conversations.context(conversation_id, max_turns=self.history_turns + 1,
                                             max_chars=self.history_chars)
         history = [t for t in window["turns"] if t["sequence"] < turn["sequence"]]
-        memory, sources, memory_error = self._recall(text, client_id)
-        diagnostics = {"memory_error": memory_error, "model_error": None}
+        from .system_inventory import inventory_only
+        current_inventory = inventory_only(text, observations)
+        memory, sources, memory_error = (None, [], None) if current_inventory else self._recall(text, client_id)
+        diagnostics = {"memory_error": memory_error, "model_error": None,
+                       "memory_skipped_for_inventory": current_inventory}
         media, freeze = None, None
         if self.media_proposals:
             from . import conversation_media as cm

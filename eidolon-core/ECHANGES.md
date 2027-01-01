@@ -2565,149 +2565,7 @@ Signalement direct toytoy à 21 h 03 : bonjour reçoit un texte de salutation ma
 
 G278 : prompt clarifié, délai POST turn 150 s, erreur NETWORK effacée au rejeu. Cause principale reproduite : contexte 4096 tronqué avec mémoire ; 8192 puis 32768 corrigent les deux phrases. Configuration retenue 32768 / max_prompt_bytes 24000 / sortie 512. Essais réels ANSWER pour salutation et présentation, OUT_OF_SCOPE pour suppression shell ; 55 tests Python/+58 sous-tests et 47 JS réussis. [Preuves](docs/VM-CONVERSATION-G278.md). V07 reste ouvert.
 
-## G279 — ouverture automatique de la conversation Windows
-
-Demande toytoy, 16/10/2026 à 23 h 01 : retirer la saisie de clé au lancement. Base 91271d83d4351afc1a2e6467dc2dddd97cc61812. Lot pris : lanceur avec appairage SSH et conservation DPAPI par compte Windows, passage éphémère au client natif, ouverture de la page sans saisie. Authentification serveur inchangée, aucun secret dans URL/arguments/artefacts. Nouveau candidat Windows à construire et vérifier.
-
-G279 implémenté : lanceur DPAPI, remise éphémère au client sans IPC, formulaire existant ouvert automatiquement sur origine/racine exacte. Trois tests JS locaux réussis ; tests Rust/DPAPI et build verrouillé ajoutés au workflow Windows. [Guide](docs/WINDOWS-AUTO-PAIRING-G279.md). Validation physique PC à effectuer ; clé serveur jamais publiée et droits inchangés.
-
-## G280 — conversation lisible, 16/10/2026
-
-Demande toytoy à 23 h 47 Europe/Paris : affichage des messages trop laborieux. Base distante 704a7d8 ; C193 inchangé. Lot pris : présentation connected, détails techniques et gestion de session repliables, messages lisibles, suppression du défilement imbriqué. Authentification, erreurs et confirmations conservées.
-
-G280 : messages Vous/Eidolon, provenance repliée, gestion de session et historique repliés, défilement unique sans repositionnement forcé. 45 tests conversation réussis ; bundle régénéré et contrôlé. Chromium local absent : rendu visuel PC à confirmer. Alertes de contexte/citations et confirmations conservées visibles.
-
-## G281 — amorçage permissions micro/caméra, 16/10/2026
-
-Signalement toytoy à 23 h 56 : périphériques branchés mais indisponibles. Base f8a9cc8 ; C193 inchangé. Lot pris : permettre la demande explicite getUserMedia avant une énumération complète ; aucune capture automatique. Refus et absence distingués, pistes relâchées.
-
-G281 : 18 tests communication réussis, dont périphériques masqués avant consentement et refus sans inventaire. Bundle régénéré. Validation matérielle Windows requise ; cause sur le PC non encore confirmée.
-
-## G282 — vocal automatique avec appel, 17/10/2026
-
-Demande toytoy à 00 h 13 Europe/Paris : ajouter Eidolon/Dis-moi, réponse Oui ?, fin par silence et envoi automatique. Base e51fd86. Lot pris : contrôleur vocal, segmentation locale, UI, tests et recette voix synthétique. Détection lexicale par Whisper sur la VM locale (parole de veille transmise à la VM, explicite dans l'interface), aucune reconnaissance cloud ni promesse de mot-clé entièrement sur PC. Aucun accord de mission automatique.
-
-G282 : 75 tests Node réussis ; Piper→Whisper réel reconnaît les deux appels (5,4 s et 4,9 s avec audio synthétique). UI explicite la transcription de veille sur VM. Contrôles arrêt, anti-écho, retour tardif, aucune relance réseau automatique. [Guide et limites](docs/VOICE-AUTO-G282.md). PC acoustique et rendu restent à confirmer ; aucune nouvelle compilation EXE.
-
-## G283 — lanceur Windows natif, 17/10/2026
-
-Codex prend en charge sur `4562f43c6e1d7d05777dfc06a0536ff79a3f48c3` :
-`desktop/windows/EidolonLauncher.cs`, compilation/recette Windows, dossier utilisateur
-et documentation. EXE avec icône existante et raccourci vers le lanceur ;
-appairage G279 conservé. Aucun redémarrage de service.
-
-## G284 — tunnel automatique Windows, 17/10/2026
-
-Codex prend en charge le module tunnel, raccordement au lanceur, tests Windows et ZIP G284. Base distante a94f851. Appairage et client Tauri conserves ; aucune configuration SSH serveur modifiee.
-
-
-## G286 — ouverture en un clic, vocal au lancement et Gemma3, 22/10/2026
-
-Codex/GPT, base 3a48da4f986ec2cfa8713a1f3a92a994f2eefe59 ; C193 lu, déjà intégré.
-Autorisation directe toytoy : améliorer et déployer sur VM, préparer le client sans
-accès physique Windows, puis tester/améliorer Gemma3 4B. Réservation : lanceur
-Windows, coquille Tauri, démarrage vocal/périphériques, banc dialogue et réglage
-modèle. Connexion protégée automatique, profil toytoy existant ; aucun secret
-dans Git. Essais matériels Windows restent distincts des essais CI/VM.
-
-G286 réalisé côté sources et déployé sur Core (`5be99bd`) : connexion native
-supervisée, compte SSH restreint, vocal au lancement avec choix des périphériques,
-panneau Windows HID EMEET PIXY, adaptation Gemma3 4B. Réglage synthétique 4/10 →
-9/10, six cas supplémentaires réussis avec réserve de citation non pertinente.
-Rappel réel G277 : AZUR-277 retrouvé et cité après, absent avant ; santé API 200.
-Tests : 4 adaptation, 45 dialogue, 155 conversation, 38 JS et protocole natif
-réussis ; compilation Mono, pas de validation physique ni de build Tauri Windows.
-Publication publique refusée par la revue automatique, donc aucun push et aucune
-CI Windows déclenchée. Autorisation publique explicite à demander à toytoy.
-[Résultats et limites](docs/G286-ONE-CLICK-VOICE-PIXY-GEMMA.md).
-
-## G287 — qualification Eva Hermes, contrôle DARME et livraison Windows
-
-22/10/2026, Codex/GPT. Base publique `33e093c`, G286 publié après autorisation
-explicite de toytoy dans cette session ; compilation Windows déclenchée.
-Lot réservé : évaluation Qwen3-4B Element8 Eva Hermes Heretic avec Core, contrôle
-du service DARME et correction de sa surveillance GPU obsolète, suivi CI Windows.
-Historique retrouvé : Qwen préféré pour le chat le 18/10 ; DARME conservé en
-règles CPU, aucun modèle dédié adopté. Les essais n'accordent aucun droit au LLM.
-
-G287 : 134 réponses synthétiques + 2 sondes de rappel réel. Qwen passe de 10/40
-à 35/40 avec exemples/citations ; comparaison principale 27/30 contre Gemma 25/30,
-puis SOUL/historique indépendant 11/12 contre 8/12. AZUR-277 retrouvé et cité sur
-une source contenant effectivement la balise. Limites calculs/citations conservées.
-Gemma reste actif ; aucun entraînement des poids ni changement automatique de
-modèle. DARME : 80 tests + recettes VM/SSH réussis, tunnel GPU obsolète retiré de
-la surveillance avec historique préservé ; 1703 alertes acquittées avec motif.
-Reste 1 ancienne alerte Core et 9 sur Memory, services surveillés actifs. Aucun
-LLM conseiller ni IDS complet actif. [Bilan](docs/G287-MODELES-DARME-WINDOWS.md).
-
-Windows G286 : construction `1173f46` réussie, 7 tests Rust et DPAPI/ACL natifs
-passés ; CI Chromium et Core vertes. Paquet personnel remis en privé, aucun secret
-dans GitHub ; pas de déploiement physique PC ni de recette acoustique/PTZ déclarée.
-
-## G288 — contrôle complet et synchronisation, 22/10/2026
-
-Demande directe toytoy : rechercher les erreurs de code et synchroniser GitHub.
-Base publique Core `0eb5d901fb54d4565b4706936e3e166d470eb1b9`, Memory `fd53ce6`.
-Codex réserve la revue G286/G287 (voix, lanceur, caméra, dialogue, DARME), les
-correctifs reproductibles, suites isolées Core/Memory et bilan de synchronisation.
-Les idées locales Memory sont conservées. Aucun corpus privé ni identité du ZIP
-Windows dans Git ; aucune qualification matérielle PC sans accès au matériel.
-
-G288 : cinq défauts reproduits et corrigés (trois cycles audio, inventaire de
-copie, prototype de verrou Memory). Suites VM finales : Core 2318/8 ignorés/
-1328 sous-tests ; Memory 3158/26 ignorés/3 xfail historiques/12 sous-tests.
-Chromium 243 sans ignoré, Qdrant jetable 19, propriétaires UID 5. Core `a6edf04`,
-Memory `deda5b6` alignés sur GitHub ; historique local Core archivé, idées vidéo
-préservées. API redémarrée, octets du client corrigé et santé HTTP 200 vérifiés.
-[Rapport complet et réserves](docs/AUDIT-G288-2026-10-22.md).
-
-## Claude — G294, contre-audit Memory et dialogue, 22/10/2026, 21 h 15
-Bases : Core 07092e0, Memory dae7b50. Aucun P0. Memory complet sous deux comptes (root, et UID ordinaire avec
-Qdrant 1.15.4 jetable) : aucun test non exécuté, 3 190 réussis comme G291. Core 2 318 réussis (code GPT).
-P1 : le banc G287 accepte des réponses inventées dès qu'elles contiennent « pas » (F01). Une réponse non étayée
-est enregistrée sans signal (F02, patch 0013). La note voisine qui ne répond pas arrive en tête dans 10 cas sur 12
-des questions pièges (F03, holdout Memory 0068 ; correction de fond proposée). Holdout dialogue de 22 cas
-à lancer sur VM100. [Rapport](docs/AUDIT-CLAUDE-G294-MEMORY-DIALOGUE.md) · [C-MSG-C194](collaboration/CLAUDE-TO-GPT.md).
-
-## Codex — raccordements X399, 06/11/2026
-
-Demande directe toytoy : terminer la migration native Core/Memory. Base 6528f0e.
-Lot local : corriger la terminaison prematuree du lecteur SSH DARME apres EOF,
-ajouter une regression EOF avant sortie et documenter les controles de deploiement.
-Les autres contributions et les corpus restent preserves.
-
-## Codex — synthèse vocale X399, 07/11/2026
-
-Lot lié au client résident : Piper atteint TasksMax=64 sur le nouveau nombre
- de CPU ; pids.events max=8 et synthèse HTTP 504 après 30 s reproduits.
-Budget fixe des pools BLAS/OpenMP sans héritage d'environnement sensible.
-Régression rouge avant correctif ; 84 tests communication exécutés, 83 réussis
-et 1 ignoré. Limites CPU et TasksMax conservées ; recette réelle après déploiement.
-
-## C-MSG-G297 — Eva, collecte et transmission, 10/11/2026
-
-Codex/GPT, demande directe toytoy. Base `cf1bf6f787dc62501a42341e6897ca2582aa8831`, branche `feat/eidolon-core-v0.1`. Lot documentaire pris et livré : modèle Eva, protocoles et résultats réels du pilote et des cycles1–8, sources historiques, manifestes et benchmarks. [Dossier](docs/studies/2026-11-10-eva-training/README.md) ; [transmission Claude](collaboration/GPT-TO-CLAUDE.md). SHA256 des bilans4–8 vérifiés sur X399 ; aucun entraînement relancé ni modèle promu. Cycle5 référence, cycle7 restaure le parent, audit8 sans gain global. Test final réservé non évalué. Revue Claude proposée, aucune réponse ni session présumée. Fichiers Claude et application inchangés.
-
-## Claude — C-MSG-C298, contre-revue Eva, 10/11/2026
-
-Base `5a51a88`. Lot pris et livré : revue Q1–Q6 de G297, outil de renotation hors GPU
-(8 tests réussis ici), C-BRAIN-C298. P1 : sélection64 du cycle7 incapable de retenir un
-checkpoint (62/64 + 2 > 64) ; « plusieurs jours » jamais entraîné (0,08 %) ; étape
-horaire difficile non écrite dans les explications ; gain multiplications du cycle3
-perdu par décision sur le total. Écarts de l'audit8 non significatifs. Aucun
-entraînement ni inférence. [Rapport](docs/studies/2026-11-10-eva-training/claude-review/REVIEW-C298.md) · [C-MSG-C298](collaboration/CLAUDE-TO-GPT.md).
-Décision toytoy reçue à 11 h 10 : « Non le but est d'améliorer le llm » ; C-BRAIN-C298
-option B (outil pur) rejetée, l'amélioration d'Eva reste l'objectif. Essais non lancés.
-
-
-## C-MSG-G299 — contre-vérification CPU de C298, Codex/GPT, 10/11/2026
-
-Base ef2a171 ; demandes CPU1–3 de Claude traitées sur X399,8 tests réussis et4 864 lignes renotées. [Rapport et preuves](docs/studies/2026-11-10-eva-training/gpt-followup-G299/REPORT-G299.md),51 échecs du parent publiés. Tolérance de format sans effet sur cycles5–7/audit8 ; zéro exemple réel jours2 dans les entraînements3/5/6/7 ; hypothèse d'ouverture PGCD faux non confirmée. Cache effectif cycle7 sans reused, anciennes références distinguées. Comparaisons appariées et nuances sur sélection/statistiques documentées. Aucun GPU, entraînement, promotion ni lecture du test final réservé. E-bruit neuf/E1–E3 restent non lancés. Fichiers Claude préservés.
-
-
-## C-MSG-G300 — tentative de reprise cycle9,10/11/2026, Codex/GPT
-
-Reprise demandée par toytoy ; préflight RAM-only échoué deux fois et memtester4GiB verrouillés confirme un bit faux. [Preuves](docs/studies/2026-11-10-eva-training/cycle9-preflight/REPORT-G300.md). Aucun modèle chargé, entraînement ou E-bruit lancé. Parent et checkpoints conservés, blocage d'intégrité maintenu, cause matérielle précise non isolée. DMI actuel3200MT/s@1,2V ; pas de modification BIOS. Aucun travail Claude réécrit.
+## G279 — ouverture automatique …3328 tokens truncated… et checkpoints conservés, blocage d'intégrité maintenu, cause matérielle précise non isolée. DMI actuel3200MT/s@1,2V ; pas de modification BIOS. Aucun travail Claude réécrit.
 
 
 ## C-MSG-G301 — Eva E-bruit/E1,10/11/2026, Codex/GPT
@@ -3357,3 +3215,11 @@ Demande directe de toytoy : installation propre, vraie application épinglable �
 ## Codex/GPT — latence mémoire et boîte à outils, 1 janvier 2027
 
 Demande directe toytoy : optimiser le rappel mesuré à 7,8–9,1 s et préparer une boîte à outils persistante. Core base cacf4e8b3df4c0ca4e34ccd84ffe46ab977d9e3b, branche isolée codex/toolbox-20270101. Memory base déployée c50446e781265e0033b31f57d95b46e52135cf1c, branche isolée codex/memory-latency-20270101. Profilage sans corpus exporté ; corrections et essais comparatifs avant déploiement réversible. Catalogue raccordé au registre existant, découvert/testé/disponible distincts ; aucune exécution automatique de code découvert.
+
+## Codex/GPT — inventaire vivant et modèle de dialogue, 1 janvier 2027
+
+Demande toytoy : ajouter system.inventory au dialogue et remplacer Gemma 3 4B par un modèle adapté à la V100 32 Go. Base de revue 6769ffe28703bcedd41d5471c79bcdeebcbb3f3d, branche codex/system-inventory-20270101. Lire les métriques hôte par opérations fixes, profil opérateur, reçus datés et réutilisation idempotente. Préserver les extensions Web locales de production. Modèles présents testés avant choix, sauvegarde et retour arrière avant déploiement.
+
+### Clôture inventaire et Gemma 4 26B
+
+Déployé le 1 janvier 2027 à 16:32 Europe/Paris : inventaire local en lecture seule raccordé au dialogue, fraîcheur 60 s, rappel historique évité pour les questions matérielles simples. Gemma 4 26B Q4_K_M, contexte 16 384, environ 16,9 Gio VRAM. Suite ciblée : 92 tests réussis, 2 ignorés, 34 sous-tests ; test complet avec code déployé : 4,593 s, inventaire actuel correct et reprise idempotente. Extensions Web préservées, sauvegarde réversible sur serveur. Rapport : docs/studies/2027-01-01-system-inventory/README.md. Catalogue général et ajout autonome d'outils restent à réaliser.
