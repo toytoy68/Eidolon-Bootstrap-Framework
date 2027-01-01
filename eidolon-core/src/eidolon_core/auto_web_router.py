@@ -19,7 +19,7 @@ def query(text):
 
 
 def action_id(services, client, actor, conversation, turn_key, text, conversations=None):
-    from .contextual_web import resolve
+    from .contextual_web import resolve, deep_request
     value = query(text) or resolve(text,conversations,conversation,turn_key)
     if value is None:
         return None
@@ -27,7 +27,8 @@ def action_id(services, client, actor, conversation, turn_key, text, conversatio
     if not profile['web_enabled']:
         return None
     key = hashlib.sha256(('auto-web/1\0'+client+'\0'+conversation+'\0'+turn_key).encode()).hexdigest()[:32]
-    preview = services.preview(client, actor, key, 'web.search', {'query': value})
+    action = 'web.research' if deep_request(text) else 'web.search'
+    preview = services.preview(client, actor, key, action, {'query': value})
     receipt = services.commit(client, preview['proposal']['id'], preview['sha256'])
     if receipt['state'] != 'COMMITTED':
         return None

@@ -116,13 +116,15 @@ class BetaRuntime:
                 db.execute("INSERT OR IGNORE INTO binding VALUES (1,?)", (fingerprint,))
                 db.execute("CREATE TABLE IF NOT EXISTS actions (id TEXT PRIMARY KEY, client TEXT NOT NULL, request_key TEXT NOT NULL, profile TEXT NOT NULL, action TEXT NOT NULL, proposal TEXT NOT NULL, state TEXT NOT NULL, result TEXT, day TEXT, UNIQUE(client,request_key))")
                 db.execute("CREATE TABLE IF NOT EXISTS turn_sources (client TEXT NOT NULL, conversation TEXT NOT NULL, turn_key TEXT NOT NULL, action_id TEXT, text_sha TEXT NOT NULL, PRIMARY KEY(client,conversation,turn_key))")
+                db.execute("CREATE TABLE IF NOT EXISTS web_attempts (action_id TEXT PRIMARY KEY, profile TEXT NOT NULL, attempted_at REAL NOT NULL)")
+                db.execute("CREATE INDEX IF NOT EXISTS web_attempts_profile_time ON web_attempts(profile,attempted_at)")
                 # Sole exporter lock also excludes a second service instance using this state.
                 db.execute("UPDATE actions SET state='UNKNOWN' WHERE state='INFLIGHT'")
             from .web_search import SearxngProvider
             from .web_reader import WebReader
             from .egress import system_resolver
             from .html_extract import ExtractLimits
-            self.provider = provider or (SearxngProvider(config["searxng_url"]) if config["searxng_url"] else None)
+            self.provider = provider or (SearxngProvider(config["searxng_url"], engines=os.environ.get("EIDOLON_WEB_ENGINES") or None, language=os.environ.get("EIDOLON_WEB_LANGUAGE", "fr")) if config["searxng_url"] else None)
             self.reader = reader or WebReader(system_resolver, html_limits=ExtractLimits())
             if config.get("identity_config"):
                 from .identity_runtime import IdentityRuntime, load
@@ -232,8 +234,8 @@ class BetaRuntime:
             if (set(parameters) != {"text"} or type(parameters["text"]) is not str
                     or not parameters["text"].strip() or len(parameters["text"]) > 16000 or "\0" in parameters["text"]):
                 raise ServiceError("INVALID_REMEMBER_TEXT")
-        elif action in ("web.search", "web.fetch"):
-            key, maximum = ("query", 400) if action == "web.search" else ("url", 2000)
+        elif action in ("web.search", "web.fetch", "web.research"):
+            key, maximum = ("url", 2000) if action == "web.fetch" else ("query", 400)
             if not p["web_enabled"]:
                 raise ServiceError("WEB_NOT_ALLOWED", 403)
             if (set(parameters) != {key} or type(parameters[key]) is not str
@@ -338,12 +340,26 @@ class BetaRuntime:
                 used = db.execute("SELECT count(*) FROM actions WHERE profile=? AND day=?", (name, day)).fetchone()[0]
                 if used >= p["daily_web_limit"]:
                     raise ServiceError("WEB_DAILY_QUOTA", 429)
+                # Durable rolling 60-second window, reserved atomically before network I/O.
+                # Includes both web.search and web.fetch, including failed attempts.
+                now_seconds = self.clock().timestamp()
+                recent = db.execute("SELECT count(*) FROM web_attempts WHERE profile=? AND attempted_at>? AND attempted_at<=?",
+                                    (name, now_seconds - 60, now_seconds)).fetchone()[0]
+                # Reserve the maximum number of outbound requests (one search + up to two page reads).
+                # Thus 10/min limits actual network operations, not just top-level actions.
+                request_weight = 3 if row["action"] == "web.research" else 1
+                if recent + request_weight > 10:
+                    raise ServiceError("WEB_MINUTE_QUOTA", 429)
                 # A backwards clock never opens an older day's budget again.
                 latest = db.execute("SELECT max(day) FROM actions WHERE profile=?", (name,)).fetchone()[0]
                 if latest is not None and day < latest:
                     raise ServiceError("WEB_CLOCK_REVERSED", 503)
             else:
                 day = None
+            if day is not None:
+                for slot in range(request_weight):
+                    db.execute("INSERT INTO web_attempts(action_id,profile,attempted_at) VALUES (?,?,?)",
+                               (identity + ":" + str(slot), name, now_seconds))
             db.execute("UPDATE actions SET state='INFLIGHT',day=? WHERE id=?", (day, identity))
         try:
             result = dict(self._execute(p, view["proposal"]), observed_at=self.clock().isoformat())
@@ -371,7 +387,7 @@ class BetaRuntime:
             if action == "skill.read": return store.read(parameters["id"])
             available = ["system.inventory", "skill.create", "skill.list", "skill.read", "document.import"]
             if getattr(self, "READONLY_SERVICES", ()): available += ["system.status", "service.status"]
-            if p["web_enabled"] and self.provider: available += ["web.search", "web.fetch"]
+            if p["web_enabled"] and self.provider: available += ["web.search", "web.fetch", "web.research"]
             if p["file_roots"]: available += ["file.read", "document.read"]
             if p["write_token_file"]: available += ["remember"]
             result = store.create(parameters["request"], proposal["id"], getattr(self, "skill_generator", None) or generate, available)
@@ -410,6 +426,9 @@ class BetaRuntime:
             return {"status": "OK" if results else "EMPTY", "results": results,
                     "unresponsive_engines": unavailable, "provider": self.provider.provider_id,
                     "fetched_at": self.clock().isoformat(), "untrusted": True, "quota_scope": "profile_UTC_day_durable"}
+        if action == "web.research":
+            from .web_research import execute
+            return dict(execute(self.provider, self.reader, parameters["query"]), fetched_at=self.clock().isoformat())
         if action == "web.fetch":
             from .egress import WebPolicy
             from .research import _classify_page, ResearchLimits
@@ -445,16 +464,16 @@ class BetaRuntime:
             observation = None
             if action_id is not None:
                 row = db.execute("SELECT * FROM actions WHERE id=? AND client=?", (action_id, client)).fetchone()
-                if row is None or row["state"] != "COMMITTED" or row["action"] not in ("system.inventory", "web.search", "web.fetch", "file.read", "document.import", "document.read", "skill.create", "skill.list", "skill.read", "toolbox.call", "toolbox.search", "toolbox.status", "toolbox.install", "toolbox.prepare", "skill.run", "email.accounts", "email.triage", "email.list", "email.read", "email.move", "email.folders"):
+                if row is None or row["state"] != "COMMITTED" or row["action"] not in ("system.inventory", "web.search", "web.fetch", "web.research", "file.read", "document.import", "document.read", "skill.create", "skill.list", "skill.read", "toolbox.call", "toolbox.search", "toolbox.status", "toolbox.install", "toolbox.prepare", "skill.run", "email.accounts", "email.triage", "email.list", "email.read", "email.move", "email.folders"):
                     raise ServiceError("SOURCE_ACTION_UNAVAILABLE", 404)
                 view = self._view(row); result = view["result"]
                 parameters = view["proposal"]["parameters"]
                 if row["action"].startswith("document."):
                     parameters = {"name": result["name"], "sha256": result["sha256"]}
                 content = encode({"action": row["action"], "parameters": parameters, "result": result})
-                if row['action']=='web.search':
-                    from .web_reply_guard import bounded_search
-                    content=encode(bounded_search(parameters,result))
+                if row['action'] in ('web.search', 'web.research'):
+                    from .web_reply_guard import bounded_evidence
+                    content=encode(bounded_evidence(row['action'],parameters,result))
                 observation = {"source": row["action"], "reference": "action-"+action_id,
                     "state": "UNVERIFIED", "observed_at": result.get("observed_at", view["proposal"]["created_at"]),
                     "text": ("Observation système locale : " + datetime.fromisoformat(result["observed_at"]).astimezone(timezone.utc).strftime("%Y-%m-%d %H:%M:%S UTC") + ".\n" if row["action"] == "system.inventory"

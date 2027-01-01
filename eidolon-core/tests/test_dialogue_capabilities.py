@@ -101,7 +101,8 @@ def test_profile_context_permissions_receipt_and_model_transport(tmp_path,monkey
         status,result=call('pc0','turn',search)
         assert status==200 and len(provider.calls)==1 and not recalls
         assert result['reply']['context']['observations_sent']==1
-        assert 'https://example.org/' in bodies[-1]['messages'][1]['content']
+        assert 'https://example.org/' in result['reply']['model_text']
+        assert len(bodies)==1  # Receipt rendering needs no extra inference call.
         again=call('pc0','turn',search)[1]
         assert again['replayed'] and not again['model_called'] and len(provider.calls)==1
         assert services.receipts('pc0')[0]['proposal']['action']=='web.search'
