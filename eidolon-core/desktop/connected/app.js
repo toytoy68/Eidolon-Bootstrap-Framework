@@ -2384,6 +2384,12 @@
       } else {
         if (typeof text !== "string" || !text.trim() || text.length > 8000) return false;
         item = { key: randomKey("turn"), text: text, status: "draft", reply: null, error: null };
+        var preceding=state.items.length ? state.items[state.items.length-1].reply : null;
+        if (preceding && preceding.model && preceding.model.model_id==="core/state-verifier-report/1" &&
+            (preceding.model_text || "").endsWith("Veux-tu que j’approfondisse le diagnostic système ?") &&
+            /^(oui|oui merci|oui stp|oui vas-y|vas-y)[ .!?👍]*$/i.test(text.trim())) {
+          item.progress="J’interroge le système en profondeur…";
+        }
         if (sourceAction) item.sourceAction = sourceAction;
         state.items.push(item);
       }
@@ -2764,7 +2770,7 @@
       var li = el(doc, "li", "conv-turn");
       li.appendChild(el(doc, "p", "conv-speaker", "Vous"));
       li.appendChild(el(doc, "p", "conv-user", item.text));
-      if (item.status !== "received" || item.error) li.appendChild(el(doc, "p", "conv-state state-" + item.status, LABELS[item.status] + (item.error ? " — " + (busyNote(item.error) || item.error) : "")));
+      if (item.status !== "received" || item.error) li.appendChild(el(doc, "p", "conv-state state-" + item.status, (item.status==="sent" && item.progress ? item.progress : LABELS[item.status]) + (item.error ? " — " + (busyNote(item.error) || item.error) : "")));
       if (item.status === "uncertain" || item.status === "pending") {
         var retry = el(doc, "button", "media-secondary", item.status === "pending" ? "Vérifier la réponse" : "Renvoyer le même message");
         retry.type = "button"; retry.dataset.retry = item.key;

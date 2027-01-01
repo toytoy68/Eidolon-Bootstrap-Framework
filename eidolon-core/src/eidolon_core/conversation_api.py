@@ -371,10 +371,14 @@ class ConversationAPI:
         _fields(data, {"conversation_id", "client_turn_key", "text"}, {"source_action"})
         self._own(client, data["conversation_id"])
         observations = None
+        followup = None
         if self.services is not None and data.get("source_action") is None:
+            from .state_followup import decision
+            followup = decision(self.conversations,data["conversation_id"],data["client_turn_key"],data["text"])
             from .toolbox_router import action_id as toolbox_action_id
             extension_action = toolbox_action_id(self.services, client["client_id"], client["actor"],
-                data["conversation_id"], data["client_turn_key"], data["text"])
+                data["conversation_id"], data["client_turn_key"], data["text"],
+                selected=('toolbox.call',{'tool':'diagnostics.deep','arguments':{}}) if followup=='deepen' else None)
             if extension_action is not None:
                 data = dict(data, source_action=extension_action)
         if self.services is not None and data.get("source_action") is None:
@@ -401,6 +405,9 @@ class ConversationAPI:
                 data["client_turn_key"], data["text"], data.get("source_action"))
         elif "source_action" in data:
             raise APIError(503, "PROFILE_SERVICES_NOT_CONFIGURED")
+        if followup == 'decline':
+            from .state_followup import declined
+            observations = declined()
         result = self.dialogue.respond(data["conversation_id"], client_id=client["client_id"],
                                        client_turn_key=data["client_turn_key"], text=data["text"], observations=observations)
         # pending: another attempt for this very turn is still within its budget (G090-R1); ask again later.

@@ -62,14 +62,14 @@ def observations(result,action_id):
     if len(groups)>5:raise ValueError('TOO_MANY_DIAGNOSTIC_RESULTS')
     return [{'source':'state.verifier','reference':'action-'+action_id+'-'+str(i),'state':'UNVERIFIED',
         'observed_at':min(row['observed_at'] for row in group),
-        'text':json.dumps({'scope':result['scope'],'overall':result['overall'],'authorization':result['authorization'],
+        'text':json.dumps({'scope':result['scope'],'overall':result['overall'],'mode':result.get('mode'),'authorization':result['authorization'],
             'checks':group,'no_reply_is_not_proof_of_power_off':True,'post_action_power_verification':'not_connected'},ensure_ascii=False)}
         for i,group in enumerate(groups)]
 
 
 def authorize(operation):
     import pwd,socket,struct,uuid
-    if operation not in ('network.check','gpu.status','state.verify','diagnostics.deep'):raise ValueError('DIAGNOSTIC_NOT_ALLOWED')
+    if operation not in ('network.check','gpu.status','state.quick','state.verify','diagnostics.deep'):raise ValueError('DIAGNOSTIC_NOT_ALLOWED')
     nonce=uuid.uuid4().hex;path=os.environ.get('EIDOLON_VERIFIER_GUARD_SOCKET')
     if not path:raise ValueError('DARME_GUARD_NOT_CONFIGURED')
     with socket.socket(socket.AF_UNIX,socket.SOCK_STREAM) as conn:

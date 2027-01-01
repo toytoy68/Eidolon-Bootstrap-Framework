@@ -1,15 +1,16 @@
 {
   "id": "state-verifier",
-  "version": "v1.0.0",
+  "version": "v1.1.0",
   "description": "Verifier reseau internet GPU disponibilite etat systeme memoire Darme et latence.",
   "tools": [
     "network.check",
     "gpu.status",
     "state.verify",
-    "diagnostics.deep"
+    "diagnostics.deep",
+    "state.quick"
   ],
   "file": "state_extension.py",
-  "sha256": "fc43f7e1a70cbaf4b540f373db9c9c79f5d90919d283b0c1c65d90b61ef542be",
+  "sha256": "6c9889a972d797a163473637fcd3c8307e06b38063225e73278c16fcb13b1445",
   "network": [
     "www.python.org:443",
     "www.wikipedia.org:443",
