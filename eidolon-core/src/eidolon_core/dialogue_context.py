@@ -31,6 +31,11 @@ def profile_context(name, settings, *, provider_configured, local_diagnostics_av
             'list_and_read': name == 'toytoy', 'format': 'SKILL.md', 'status': 'generated_draft_not_executed',
             'create_example': 'crée un skill pour préparer un diagnostic du serveur',
             'list_example': 'liste tes skills', 'reuse_example': 'utilise le skill IDENTIFIANT pour ma demande'},
+        'toolbox': {'enabled': name == 'toytoy' and os.environ.get('EIDOLON_TOOLBOX_AUTO_INSTALL')=='1',
+            'installation_scope':'operator-qualified catalog only, offline self-test before activation',
+            'mail_accounts':'configured privately in Settings, never ask for passwords in chat',
+            'run_example':'utilise le skill IDENTIFIANT', 'mail_example':'relève mes mails',
+            'mail_scope':'up to 3 unread per account, moves only if enabled per account'},
         'arbitrary_shell': False,
         'permissions_changed_by_model': False,
     }
@@ -61,5 +66,5 @@ def capability_question(text):
 
 def web_observation_only(text, observations):
     return not historical(text) and any(
-        o.get('source') in ('web.search', 'web.fetch', 'web.research', 'skill.create', 'skill.list', 'skill.read') and o.get('freshness') == 'fresh'
+        o.get('source') in ('state.verifier', 'web.search', 'web.fetch', 'web.research', 'skill.create', 'skill.list', 'skill.read', 'toolbox.call', 'toolbox.search', 'toolbox.status', 'toolbox.install', 'toolbox.prepare', 'skill.run', 'email.triage', 'email.accounts', 'email.list', 'email.read', 'email.move', 'email.folders') and o.get('freshness') == 'fresh'
         for o in observations or ())

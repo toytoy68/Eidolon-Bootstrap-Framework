@@ -333,6 +333,27 @@
       <section id="settings" class="panel settings" aria-labelledby="settings-title">
         <h2 id="settings-title" tabindex="-1">Réglages et connexions</h2>
         <p class="help">Deux accès distincts : la <strong>conversation</strong> (clé appairée, saisie en haut de page) permet de proposer des missions ; la <strong>lecture</strong> (jeton) affiche missions et archives sans aucun droit d'action. La voix et la caméra se règlent depuis l'œil, en haut à gauche.</p>
+        <section id="mail-panel" hidden aria-labelledby="mail-title">
+          <h3 id="mail-title">Comptes email d’Eidolon</h3>
+          <p>Les identifiants restent sur ton serveur, hors du dialogue. Le tri commence par les trois derniers messages non lus de chaque compte.</p>
+          <form id="mail-form" autocomplete="off">
+            <label>Service <select id="mail-provider"><option value="free">Free</option><option value="gmail">Gmail</option><option value="hotmail">Hotmail / Outlook.com</option></select></label>
+            <label>Adresse email <input id="mail-address" type="email" maxlength="240" required autocomplete="off"></label>
+            <label id="mail-secret-row">Mot de passe de messagerie / d’application <input id="mail-secret" type="password" maxlength="512" autocomplete="new-password"></label>
+            <label id="mail-client-row" hidden>ID de l’application Microsoft Eidolon <input id="mail-client" maxlength="36" autocomplete="off"></label>
+            <p id="mail-help"></p>
+            <label>Dossier corbeille existant <input id="mail-trash" maxlength="120" required></label>
+            <label>Dossier factures existant <input id="mail-invoices" maxlength="120" required></label>
+            <p>Noms IMAP exacts des dossiers (ASCII pour cette version). Un dossier absent bloque le déplacement, il n’est pas créé automatiquement.</p>
+            <label><input id="mail-moves" type="checkbox"> Autoriser le tri à déplacer les publicités vers la corbeille et les factures vers le dossier choisi. Aucun effacement définitif ni envoi de réponse.</label>
+            <button id="mail-save" type="submit">Enregistrer ce compte</button>
+          </form>
+          <p id="mail-oauth"></p><button id="mail-poll" type="button" hidden>Vérifier l’autorisation Microsoft</button>
+          <button id="mail-refresh" type="button">Afficher les comptes configurés</button>
+          <select id="mail-account" aria-label="Compte à vérifier"></select>
+          <button id="mail-folders" type="button">Vérifier la connexion et les dossiers</button>
+          <pre id="mail-output" aria-live="polite"></pre>
+        </section>
         <h3>Lecture des missions (jeton)</h3>
         <form id="connect-form" class="connect" autocomplete="off" novalidate>
       <label for="token">Jeton de lecture</label>

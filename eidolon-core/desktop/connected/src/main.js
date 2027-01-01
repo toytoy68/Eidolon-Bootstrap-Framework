@@ -15,7 +15,7 @@
     if (typeof path !== "string" || path.indexOf("/v1/") !== 0) return Promise.reject(new Error("PATH_REFUSED"));
     var controller = new AbortController();
     // A model turn can legitimately exceed the short read/control deadline.
-    var timeout = method === "POST" && path === "/v1/conversations/turn" ? TURN_TIMEOUT_MS : TIMEOUT_MS;
+    var timeout = method === "POST" && path === "/v1/conversations/turn" ? TURN_TIMEOUT_MS : (method === "POST" && path.indexOf("/v1/conversations/mail_") === 0 ? 30000 : TIMEOUT_MS);
     var timer = setTimeout(function () { controller.abort(); }, timeout);
     var headers = { "Authorization": "Bearer " + token };
     var init = { method: method, headers: headers, cache: "no-store", credentials: "omit",

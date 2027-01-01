@@ -1,0 +1,26 @@
+[Unit]
+Description=Eidolon State Verifier - Darme authorization guard
+After=eidolon-darme.service
+BindsTo=eidolon-darme.service
+PartOf=eidolon-darme.service
+
+[Service]
+Type=simple
+User=eidolon-darme
+Group=toytoy
+Environment=EIDOLON_VERIFIER_CLIENT_UID=1000
+ExecStart=/usr/bin/python3 -I -B /opt/eidolon-verifier-guard/guard.py --socket /run/eidolon-verifier-guard/guard.sock --uid ${EIDOLON_VERIFIER_CLIENT_UID}
+RuntimeDirectory=eidolon-verifier-guard
+RuntimeDirectoryMode=0750
+UMask=0077
+Restart=on-failure
+NoNewPrivileges=yes
+PrivateNetwork=yes
+PrivateTmp=yes
+ProtectSystem=strict
+ProtectHome=yes
+RestrictAddressFamilies=AF_UNIX
+CapabilityBoundingSet=
+
+[Install]
+WantedBy=multi-user.target eidolon-darme.service

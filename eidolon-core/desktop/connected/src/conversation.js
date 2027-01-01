@@ -791,15 +791,17 @@
   }
 
   function mount(doc, deps) {
-    var services = null, identity = null;
+    var services = null, identity = null, mailPanel = null;
     var conv = createConversation({ transport: deps.transport, storage: deps.storage || null,
-      beforeClose: function () { if (identity) identity.beforeClose(); }, onChange: function (st) {
+      beforeClose: function () { if (identity) identity.beforeClose(); if (mailPanel) mailPanel.beforeClose(); }, onChange: function (st) {
       render(doc, st, deps.missionStatus(st));
       if (services) services.update(st);
       if (identity) identity.update(st);
+      if (mailPanel) mailPanel.update(st);
       if (deps.onPhase) deps.onPhase(st.phase, st);       // G156: the machine dashboard follows the key
     } });
     if (root.EidolonProfileServices) services = root.EidolonProfileServices.mount(doc, conv);
+    if (root.EidolonMailPanel) mailPanel = root.EidolonMailPanel.mount(doc, conv);
     if (root.EidolonIdentityPanel && root.EidolonCommunication) {
       var captureDeps = root.EidolonCommunication.browserDeps(root, function () { return conv.authorization(); });
       captureDeps.beforeCapture = deps.beforeIdentityCapture;
