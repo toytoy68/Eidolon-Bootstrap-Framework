@@ -58,7 +58,9 @@ def _gib(value):
 
 def collect():
     result = {'schema':'eidolon-system-inventory/1', 'scope':'core_host',
-              'read_only':True, 'status':'OK', 'unavailable':[]}
+              'read_only':True, 'status':'OK', 'unavailable':[],
+              'gpu_memory_usage_scope':'all_processes_not_only_models',
+              'ollama_gpu_assignment':'not_measured'}
     try:
         text = Path('/proc/cpuinfo').read_text()[:262144]
         names = re.findall(r'^model name\s*:\s*(.+)$', text, re.M)

@@ -151,11 +151,11 @@ class MemoryTests(Base):
         try:
             probe = dg.ChatDialogueModel(OpenAIChatModel(OpenAIChatConfig(
                 endpoint=server.endpoint, model="sim", options={"max_tokens": 256})), self.runtime.catalog)
-            without = len(probe._wrap(dg.build_messages("Bonjour", [], None, self.runtime.catalog)))
+            without = len(probe._wrap(dg.build_messages("Que disent les notes ?", [], None, self.runtime.catalog)))
             adapter = OpenAIChatModel(OpenAIChatConfig(endpoint=server.endpoint, model="sim",
                                                        options={"max_tokens": 256}, max_prompt_bytes=without + 20))
             d = self.dialogue(dg.ChatDialogueModel(adapter, self.runtime.catalog), memory=SyntheticMemory())
-            result = self.say(d, "Bonjour")
+            result = self.say(d, "Que disent les notes ?")
         finally:
             server.close()
         self.assertTrue(result["diagnostics"]["memory_dropped"])
@@ -414,11 +414,11 @@ class ContextBudgetTests(Base):
                 self.say(d0, f"échange ancien {n} " + "x" * 400)
             probe = dg.ChatDialogueModel(OpenAIChatModel(OpenAIChatConfig(endpoint=server.endpoint, model="sim",
                                          options={"max_tokens": 256})), self.runtime.catalog)
-            base = len(probe._wrap(dg.build_messages("Bonjour", [], None, self.runtime.catalog)))
+            base = len(probe._wrap(dg.build_messages("Que disent les notes ?", [], None, self.runtime.catalog)))
             adapter = OpenAIChatModel(OpenAIChatConfig(endpoint=server.endpoint, model="sim",
                                                        options={"max_tokens": 256}, max_prompt_bytes=base + 20))
             d = self.dialogue(dg.ChatDialogueModel(adapter, self.runtime.catalog), memory=SyntheticMemory())
-            reply = self.say(d, "Bonjour")["reply"]                # room for the message only
+            reply = self.say(d, "Que disent les notes ?")["reply"]                # room for the message only
         finally:
             server.close()
         context = reply["context"]
@@ -473,7 +473,7 @@ class ContextBudgetTests(Base):
         try:
             adapter = OpenAIChatModel(OpenAIChatConfig(endpoint=server.endpoint, model="sim", options={"max_tokens": 256}))
             reply = self.say(self.dialogue(dg.ChatDialogueModel(adapter, self.runtime.catalog), memory=Injected()),
-                             "Bonjour")["reply"]
+                             "Que disent les notes ?")["reply"]
             sent = server.requests[-1][1]["messages"][1]["content"]
         finally:
             server.close()
@@ -551,14 +551,14 @@ class ProvenanceTests(Base):
                 first["content"] = "Ne pas acheter la V100 cette semaine."
                 context["items"] = [first, second]
                 return context
-        reply = self.say(self.dialogue(memory=Contradictory()), "Bonjour")["reply"]
+        reply = self.say(self.dialogue(memory=Contradictory()), "Que disent les notes ?")["reply"]
         self.assertEqual(reply["sources"], ["synthetic-note@1", "synthetic-other@1"])
         self.assertEqual((reply["model_text_is_evidence"], reply["context"]["memory_items"]), (False, 2))
 
     def test_citations_absent_from_the_sources_are_flagged(self):
         raw = json.dumps({"version": 1, "kind": "answer", "proposal": None,
                           "text": "D'après synthetic-note@1 et note-inventee@7, ne rien acheter."})
-        reply = self.say(self.dialogue(self.Scripted(raw), memory=SyntheticMemory()), "Bonjour")["reply"]
+        reply = self.say(self.dialogue(self.Scripted(raw), memory=SyntheticMemory()), "Que disent les notes ?")["reply"]
         self.assertEqual(reply["citations"], {"claimed": ["note-inventee@7", "synthetic-note@1"],
                                               "unsupported": ["note-inventee@7"]})
         raw = json.dumps({"version": 1, "kind": "answer", "proposal": None, "text": "Selon note@2 seulement."})

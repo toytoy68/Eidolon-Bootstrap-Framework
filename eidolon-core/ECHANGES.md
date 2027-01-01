@@ -3365,3 +3365,11 @@ Demande toytoy : ajouter system.inventory au dialogue et remplacer Gemma 3 4B pa
 ### Clôture inventaire et Gemma 4 26B
 
 Déployé le 1 janvier 2027 à 16:32 Europe/Paris : inventaire local en lecture seule raccordé au dialogue, fraîcheur 60 s, rappel historique évité pour les questions matérielles simples. Gemma 4 26B Q4_K_M, contexte 16 384, environ 16,9 Gio VRAM. Suite ciblée : 92 tests réussis, 2 ignorés, 34 sous-tests ; test complet avec code déployé : 4,593 s, inventaire actuel correct et reprise idempotente. Extensions Web préservées, sauvegarde réversible sur serveur. Rapport : docs/studies/2027-01-01-system-inventory/README.md. Catalogue général et ajout autonome d'outils restent à réaliser.
+
+## Codex/GPT — salutation lente et sortie polluée, 1 janvier 2027
+
+Signalement toytoy : « salut ! » prend 13–14 s, rappelle des notes sans rapport et affiche un commentaire technique anglais dans la réponse. Base cbd5eb22a359ad37ab8bc74e550fa25a360aee42, branche isolée codex/dialogue-latency-20270101. Reproduire avec la personnalité réelle, mesurer rappel et génération, corriger routage mémoire et format, tester puis déployer avec sauvegarde en préservant les extensions locales. Pas de changement silencieux de modèle ni de réponse prédéfinie présentée comme générée.
+
+### Clôture latence des salutations
+
+Déployé à 16:53 Europe/Paris : rappel mémoire évité pour les salutations seules, prompt court avec personnalité complète et deux échanges récents maximum ; même Gemma 4 26B, thinking désactivé. API de production appairée : bonjour 3,292 s, salut avec historique 2,155 s, sans source hors sujet ni suffixe parasite. Suite 111 réussis/2 ignorés/34 sous-tests puis 20 tests sociaux réussis après ajout du cas HTML signalé. Inventaire : occupation GPU tous processus et affectation modèle/GPU non mesurée explicites. Les questions avec rappel restent plus lentes (11,077 s mesurées) ; aucune promesse globale de 2 s. Rapport : docs/studies/2027-01-01-dialogue-latency/README.md ; sauvegarde réversible et extensions Web préservées.
