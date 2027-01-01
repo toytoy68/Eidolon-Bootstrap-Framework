@@ -338,6 +338,12 @@ class ConversationAPI:
         _fields(data, {"conversation_id", "client_turn_key", "text"}, {"source_action"})
         self._own(client, data["conversation_id"])
         observations = None
+        if self.services is not None and data.get("source_action") is None:
+            from .system_inventory import action_id
+            inventory_action = action_id(self.services, client["client_id"], client["actor"],
+                data["conversation_id"], data["client_turn_key"], data["text"])
+            if inventory_action is not None:
+                data = dict(data, source_action=inventory_action)
         if self.services is not None:
             observations = self.services.turn_observations(client["client_id"], data["conversation_id"],
                 data["client_turn_key"], data["text"], data.get("source_action"))

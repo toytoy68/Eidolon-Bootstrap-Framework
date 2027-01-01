@@ -196,7 +196,12 @@ class BetaRuntime:
     def _parameters(self, p, action, parameters):
         if type(parameters) is not dict:
             raise ServiceError("INVALID_PARAMETERS")
-        if action == "remember":
+        if action == "system.inventory":
+            if p is not self.config["profiles"].get("toytoy"):
+                raise ServiceError("SYSTEM_READ_NOT_ALLOWED", 403)
+            if parameters != {}:
+                raise ServiceError("INVALID_SYSTEM_PARAMETERS")
+        elif action == "remember":
             if not p["write_token_file"]:
                 raise ServiceError("REMEMBER_NOT_ALLOWED", 403)
             if (set(parameters) != {"text"} or type(parameters["text"]) is not str
@@ -327,6 +332,10 @@ class BetaRuntime:
 
     def _execute(self, p, proposal):
         action, parameters = proposal["action"], proposal["parameters"]
+        if action == "system.inventory":
+            self._parameters(p, action, parameters)
+            from .system_inventory import collect
+            return collect()
         if action == "document.import":
             return dict(parameters, status="EXTRACTED_NOT_REMEMBERED")
         if action == "document.read":
@@ -387,7 +396,7 @@ class BetaRuntime:
             observation = None
             if action_id is not None:
                 row = db.execute("SELECT * FROM actions WHERE id=? AND client=?", (action_id, client)).fetchone()
-                if row is None or row["state"] != "COMMITTED" or row["action"] not in ("web.search", "web.fetch", "file.read", "document.import", "document.read"):
+                if row is None or row["state"] != "COMMITTED" or row["action"] not in ("system.inventory", "web.search", "web.fetch", "file.read", "document.import", "document.read"):
                     raise ServiceError("SOURCE_ACTION_UNAVAILABLE", 404)
                 view = self._view(row); result = view["result"]
                 parameters = view["proposal"]["parameters"]
@@ -396,7 +405,8 @@ class BetaRuntime:
                 content = encode({"action": row["action"], "parameters": parameters, "result": result})
                 observation = {"source": row["action"], "reference": "action-"+action_id,
                     "state": "UNVERIFIED", "observed_at": result.get("observed_at", view["proposal"]["created_at"]),
-                    "text": "Source externe non vérifiée.\n"+content[:3600]+("\n[EXTRAIT TRONQUÉ]" if len(content)>3600 else "")}
+                    "text": ("Observation système locale : " + datetime.fromisoformat(result["observed_at"]).astimezone(timezone.utc).strftime("%Y-%m-%d %H:%M:%S UTC") + ".\n" if row["action"] == "system.inventory"
+                             else "Source externe non vérifiée.\n")+content[:3600]+("\n[EXTRAIT TRONQUÉ]" if len(content)>3600 else "")}
             if old is None:
                 db.execute("INSERT INTO turn_sources VALUES (?,?,?,?,?)", (client, conversation, turn_key, action_id, digest(text)))
             return [observation] if observation else None

@@ -1,6 +1,6 @@
 # Boîte à outils Eidolon — cadrage du 1 janvier 2027
 
-Demande de toytoy : un dossier où Eidolon retrouve les outils qu'il utilise et conserve ceux qu'il découvre. Ce document prépare le raccordement ; il ne signifie pas que le chat possède déjà de nouveaux outils.
+Demande de toytoy : un dossier où Eidolon retrouve les outils qu'il utilise et conserve ceux qu'il découvre. Premier raccordement actif : `system.inventory`, décrit dans `catalogue/system.inventory.json` et implémenté dans Core. Le reste du catalogue reste un cadrage.
 
 ## Architecture retenue pour le prochain lot
 
@@ -22,4 +22,8 @@ La fenêtre Windows pourra afficher outils disponibles, découvertes à essayer 
 
 ## État vérifié
 
-Le projet possède déjà `Registry`, `Policy`, les vérificateurs, des reçus de missions et des services de profil (mémoire, recherche Web, lecture et import de documents). Les propositions du 8 octobre 2026 décrivaient ce même besoin ; elles sont conservées. Aucune nouvelle capacité d'exécution ou route d'écriture n'est activée par ce cadrage. Le raccordement au dialogue et l'interface font partie du prochain lot, distinct de l'optimisation mémoire.
+Le projet possède déjà `Registry`, `Policy`, les vérificateurs, des reçus de missions et des services de profil (mémoire, recherche Web, lecture et import de documents). Les propositions du 8 octobre 2026 décrivaient ce même besoin ; elles sont conservées.
+
+Le 1 janvier 2027, `system.inventory` est raccordé au dialogue pour le profil opérateur `toytoy` : lecture fixe de CPU, RAM, GPU et modèles Ollama chargés, reçus datés, sans commande arbitraire. Une question simple sur le matériel actuel utilise cet inventaire sans rappel historique ; une comparaison garde le rappel. Voir [validation et déploiement](../docs/studies/2027-01-01-system-inventory/README.md).
+
+La découverte, l'installation autonome d'outils et l'interface de catalogue restent à réaliser. La fiche JSON décrit une capacité installée ; elle ne charge ni n'exécute du code à elle seule.

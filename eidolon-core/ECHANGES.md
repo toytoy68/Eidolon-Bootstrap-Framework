@@ -3357,3 +3357,11 @@ Demande directe de toytoy : installation propre, vraie application épinglable �
 ## Codex/GPT — latence mémoire et boîte à outils, 1 janvier 2027
 
 Demande directe toytoy : optimiser le rappel mesuré à 7,8–9,1 s et préparer une boîte à outils persistante. Core base cacf4e8b3df4c0ca4e34ccd84ffe46ab977d9e3b, branche isolée codex/toolbox-20270101. Memory base déployée c50446e781265e0033b31f57d95b46e52135cf1c, branche isolée codex/memory-latency-20270101. Profilage sans corpus exporté ; corrections et essais comparatifs avant déploiement réversible. Catalogue raccordé au registre existant, découvert/testé/disponible distincts ; aucune exécution automatique de code découvert.
+
+## Codex/GPT — inventaire vivant et modèle de dialogue, 1 janvier 2027
+
+Demande toytoy : ajouter system.inventory au dialogue et remplacer Gemma 3 4B par un modèle adapté à la V100 32 Go. Base de revue 6769ffe28703bcedd41d5471c79bcdeebcbb3f3d, branche codex/system-inventory-20270101. Lire les métriques hôte par opérations fixes, profil opérateur, reçus datés et réutilisation idempotente. Préserver les extensions Web locales de production. Modèles présents testés avant choix, sauvegarde et retour arrière avant déploiement.
+
+### Clôture inventaire et Gemma 4 26B
+
+Déployé le 1 janvier 2027 à 16:32 Europe/Paris : inventaire local en lecture seule raccordé au dialogue, fraîcheur 60 s, rappel historique évité pour les questions matérielles simples. Gemma 4 26B Q4_K_M, contexte 16 384, environ 16,9 Gio VRAM. Suite ciblée : 92 tests réussis, 2 ignorés, 34 sous-tests ; test complet avec code déployé : 4,593 s, inventaire actuel correct et reprise idempotente. Extensions Web préservées, sauvegarde réversible sur serveur. Rapport : docs/studies/2027-01-01-system-inventory/README.md. Catalogue général et ajout autonome d'outils restent à réaliser.
