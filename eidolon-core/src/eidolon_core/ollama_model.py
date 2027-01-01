@@ -84,6 +84,7 @@ class OllamaConfig:
     max_output_bytes: int = 64_000    # same bound as contracts.parse_plan
     allow_non_loopback: bool = False  # operator decision, see OLLAMA-ADAPTER.md
     think: bool | None = None
+    keep_alive: int | None = None  # seconds; -1 retains the model until eviction/stop
 
     def __post_init__(self):
         if (not isinstance(self.endpoint, str) or not 1 <= len(self.endpoint) <= 2000
@@ -127,6 +128,8 @@ class OllamaConfig:
                 raise ContractError(f"{name} must be a positive bounded integer")
         if self.think is not None and type(self.think) is not bool:
             raise ContractError("think must be a boolean or None")
+        if self.keep_alive is not None and (type(self.keep_alive) is not int or not -1 <= self.keep_alive <= 86400):
+            raise ContractError("keep_alive must be -1 or seconds within [0, 86400]")
         if type(self.allow_non_loopback) is not bool:
             raise ContractError("allow_non_loopback must be a boolean")
 
@@ -145,6 +148,8 @@ class OllamaConfig:
                             "output_tokens": self.options.get("num_predict")}}
         if self.think is not None:
             result["think"] = self.think
+        if self.keep_alive is not None:
+            result["keep_alive"] = self.keep_alive
         return result
 
 
@@ -209,6 +214,8 @@ class OllamaModel:
                    "options": dict(sorted(self.config.options.items()))}
         if self.config.think is not None:
             payload["think"] = self.config.think
+        if self.config.keep_alive is not None:
+            payload["keep_alive"] = self.config.keep_alive
         body = encode(payload).encode("utf-8")
         if len(body) > self.config.max_prompt_bytes:
             raise OllamaError("PROMPT_TOO_LARGE", f"{len(body)} > {self.config.max_prompt_bytes} bytes")
