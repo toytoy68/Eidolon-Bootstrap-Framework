@@ -1,0 +1,29 @@
+Eidolon - ne plus ouvrir le panneau Pixy
+
+1. Extrais tous les fichiers du ZIP dans un dossier.
+2. Double-clique sur Appliquer-correctif-camera.cmd.
+3. Le panneau Pixy se ferme. Une fois le message [OK] affiche,
+   ferme la console en appuyant sur une touche et relance Eidolon.
+
+Le correctif vise l'installation habituelle de ton compte Windows :
+%LOCALAPPDATA%\Programs\Eidolon
+Il ne demande pas les droits administrateur.
+
+Il renomme Eidolon-camera.exe en Eidolon-Pixy-manuel.exe. L'ancien lanceur
+ne trouve donc plus de panneau a ouvrir automatiquement. Aucun fichier
+de connexion, cle d'appairage ou historique n'est modifie.
+
+La Brio reste utilisable depuis les reglages de la fenetre principale.
+Le nom affiche dans la liste des cameras vient de Windows. Si les noms
+sont masques avant autorisation, utilise le bouton d'autorisation habituel.
+
+Le panneau manuel reste reserve a la Pixy : il ne devient pas un controleur
+de Brio. Pour revenir en arriere, ferme ce panneau s'il est ouvert et renomme
+Eidolon-Pixy-manuel.exe en Eidolon-camera.exe dans le dossier d'installation.
+
+En cas d'erreur, conserve le message affiche. Le correctif refuse de remplacer
+un fichier si les deux noms existent deja. Pour une installation personnalisee,
+le script PowerShell accepte -InstallDirectory suivi du chemin exact.
+
+Eidolon Core Technologies (ECT)
+Local AI • Modular • Reliable • Reproducible
