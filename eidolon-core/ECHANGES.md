@@ -3405,3 +3405,11 @@ Demande toytoy : Eidolon doit connaître les capacités de gestion et de travail
 ### Extension et clôture — création de skills
 
 Demande complémentaire de toytoy : créer des skills selon ses demandes. Ajout de skill.create/list/read au profil propriétaire, génération locale et stockage privé SKILL.md/manifest.json, avec état DRAFT_UNTESTED et dépendances manquantes explicites. Aucun exécuteur automatique de recettes. Fiche du projet raccordée aux capacités réelles. 116 tests et 18 sous-tests réussis, 2 ignorés ; essais Gemma réels puis déploiement réversible en conservant les extensions locales. Création et liste vérifiées sur l’API de production ; relecture qualifiée en copie isolée. La vérification supplémentaire de relecture en production a rencontré une réauthentification du connecteur. Détails et durées sans extrapolation : docs/studies/2027-01-01-project-skills/README.md.
+
+## Codex/GPT — demandes naturelles de création de skills, 1 janvier 2027
+
+Signalement toytoy : « très bien ! j'ai besoin que tu créer un skill pour relever mes mails… » ne déclenche pas skill.create, et la réponse finit au milieu d’une phrase. Base 078d36f45cd33a2d61d35c579b4eba0ef0d311d7. Le reçu réel confirme zéro observation et cinq sources mémoire ; aucun second skill enregistré. Lot : élargir les formes directes explicites du routeur, tests positifs et négatifs, qualification avec la demande exacte, correctif réversible. La réponse est inachevée dans le stockage serveur ; aucune cause de coupure par l’UI ou budget de tokens établie.
+
+### Clôture demandes naturelles
+
+Routeur élargi aux demandes explicites conversationnelles et testé sur le texte exact. Consignes du générateur améliorées pour la corbeille et les cas incertains. 132 tests/18 sous-tests réussis, 2 ignorés. Déploiement d’un module avec sauvegarde ; création réelle du skill de tri des mails (11,498 s), absence de rappel mémoire, rejeu sans doublon et relecture réelle (4,696 s). Les connecteurs email restent absents. Réponse complète sur la création ; limite de retranscription d’identifiant observée lors de la relecture documentée, sans prétendre corriger toutes les sorties du modèle. Rapport : docs/studies/2027-01-01-project-skills/NATURAL-REQUESTS.md.
