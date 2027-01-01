@@ -3389,3 +3389,11 @@ Demande toytoy : la Brio 4K remplace la Pixy, et aucun panneau caméra séparé 
 ### Clôture caméra et mise à jour complète Windows
 
 Toytoy précise conserver la V1 du jour : livraison finale par installateur complet 0.2.0-preview.3, même AppId, appairage conservé, panneau Pixy désormais manuel. Sélecteur sans préférence Pixy déployé côté Core avec sauvegarde. CI Windows complète réussie (run 53191461814) : client reconstruit, 9 tests Rust, 29 tests communication, tests DPAPI/natifs/résident, installation et mise à jour en place. ZIP de 3 192 294 octets vérifié, sans secret. L'installation sur le PC et la Brio physique restent à valider par toytoy. Rapport : docs/studies/2027-01-01-camera-panel/README.md ; PR #28.
+
+## Codex/GPT — latence après inactivité, 1 janvier 2027
+
+Signalement toytoy : salut en 11 s après mise à jour Windows. Base 5ff8654ce88568184123e0a0ce0f95dfeae1d88e. Mesure réelle retrouvée : 13,65 s côté serveur, redémarrage du runner Ollama en 10,05 s ; le maintien 30 min avait expiré. Lot : rendre keep_alive configurable, conserver Gemma en VRAM pour ce profil, précharger au démarrage sans conversation fictive, tester et déployer avec sauvegarde. Aucun changement de modèle ni de politique caméra.
+
+### Clôture maintien du modèle et préchargement
+
+Cause retrouvée sur le tour utilisateur : 13,647 s côté Core, dont environ 10 s de rechargement du runner Ollama après expiration de keep_alive=30m. Champ opérateur keep_alive ajouté, Gemma configuré à -1 et préchargé au démarrage de Core sans conversation fictive. Déployé à 21:17:39 Europe/Paris avec sauvegarde et extensions locales préservées. 96 tests/21 sous-tests réussis ; API réelle après redémarrage : 3,436 s puis 2,119 s, résidence sans expiration d'inactivité confirmée par Ollama. Aucun nouvel installateur Windows requis. Limites et retour arrière : docs/studies/2027-01-01-dialogue-residency/README.md.

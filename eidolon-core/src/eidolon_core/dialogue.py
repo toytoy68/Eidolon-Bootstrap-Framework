@@ -371,7 +371,7 @@ class ChatDialogueModel:
                         *messages[1:]]
         if self.ollama:
             body = {"model": config.model, "messages": messages, "stream": False, "format": schema,
-                    "options": options, "keep_alive": "30m"}
+                    "options": options, "keep_alive": config.keep_alive if config.keep_alive is not None else "30m"}
         else:
             body = {"model": config.model, "messages": messages, "stream": False,
                     "response_format": {"type": "json_object", "schema": schema}, **dict(config.options)}
