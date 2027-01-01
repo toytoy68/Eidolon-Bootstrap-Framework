@@ -3385,3 +3385,7 @@ Déployé à 17:03 Europe/Paris, contrôle des dates complété à 17:06. Le Web
 ## Codex/GPT — caméra Brio et fenêtre unique, 1 janvier 2027
 
 Demande toytoy : la Brio 4K remplace la Pixy, et aucun panneau caméra séparé ne doit s'ouvrir automatiquement. Base 28fcd8702008dfebe7e219affc1a22923fac6467, branche codex/camera-panel-20270101. Supprimer le lancement natif automatique du panneau HID Pixy, respecter le choix de caméra sans préférence de marque, fournir un correctif réversible pour l'installation Windows existante. Aucune capture ni commande caméra nécessaire pour ce changement.
+
+### Clôture caméra et mise à jour complète Windows
+
+Toytoy précise conserver la V1 du jour : livraison finale par installateur complet 0.2.0-preview.3, même AppId, appairage conservé, panneau Pixy désormais manuel. Sélecteur sans préférence Pixy déployé côté Core avec sauvegarde. CI Windows complète réussie (run 53191461814) : client reconstruit, 9 tests Rust, 29 tests communication, tests DPAPI/natifs/résident, installation et mise à jour en place. ZIP de 3 192 294 octets vérifié, sans secret. L'installation sur le PC et la Brio physique restent à valider par toytoy. Rapport : docs/studies/2027-01-01-camera-panel/README.md ; PR #28.
