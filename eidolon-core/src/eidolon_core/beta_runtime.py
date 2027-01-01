@@ -202,7 +202,12 @@ class BetaRuntime:
     def _parameters(self, p, action, parameters):
         if type(parameters) is not dict:
             raise ServiceError("INVALID_PARAMETERS")
-        if action in ("skill.create", "skill.list", "skill.read"):
+        from .toolbox_router import ACTIONS, validate
+        if action in ACTIONS:
+            if p is not self.config["profiles"].get("toytoy"):
+                raise ServiceError("TOOLBOX_NOT_ALLOWED", 403)
+            validate(action, parameters)
+        elif action in ("skill.create", "skill.list", "skill.read"):
             if p is not self.config["profiles"].get("toytoy"):
                 raise ServiceError("SKILL_NOT_ALLOWED", 403)
             if action == "skill.create":
@@ -352,6 +357,12 @@ class BetaRuntime:
 
     def _execute(self, p, proposal):
         action, parameters = proposal["action"], proposal["parameters"]
+        from .toolbox_router import ACTIONS, execute
+        if action in ACTIONS:
+            self._parameters(p, action, parameters)
+            from .state_probe import register
+            register(self.path.parent, proposal["profile_id"], p)
+            return execute(self.path.parent, proposal["profile_id"], action, parameters)
         if action in ("skill.create", "skill.list", "skill.read"):
             self._parameters(p, action, parameters)
             from .skill_tools import SkillStore, generate
@@ -363,7 +374,13 @@ class BetaRuntime:
             if p["web_enabled"] and self.provider: available += ["web.search", "web.fetch"]
             if p["file_roots"]: available += ["file.read", "document.read"]
             if p["write_token_file"]: available += ["remember"]
-            return store.create(parameters["request"], proposal["id"], getattr(self, "skill_generator", None) or generate, available)
+            result = store.create(parameters["request"], proposal["id"], getattr(self, "skill_generator", None) or generate, available)
+            from .toolbox_router import enabled
+            if enabled():
+                from .toolbox import Toolbox
+                result["tool_resolution"] = Toolbox(self.path.parent, proposal["profile_id"]).ensure(result["missing_tools"])
+                result["tools_installed_not_accounts_connected"] = True
+            return result
         if action == "system.inventory":
             self._parameters(p, action, parameters)
             from .system_inventory import collect
@@ -428,7 +445,7 @@ class BetaRuntime:
             observation = None
             if action_id is not None:
                 row = db.execute("SELECT * FROM actions WHERE id=? AND client=?", (action_id, client)).fetchone()
-                if row is None or row["state"] != "COMMITTED" or row["action"] not in ("system.inventory", "web.search", "web.fetch", "file.read", "document.import", "document.read", "skill.create", "skill.list", "skill.read"):
+                if row is None or row["state"] != "COMMITTED" or row["action"] not in ("system.inventory", "web.search", "web.fetch", "file.read", "document.import", "document.read", "skill.create", "skill.list", "skill.read", "toolbox.call", "toolbox.search", "toolbox.status", "toolbox.install", "toolbox.prepare", "skill.run", "email.accounts", "email.triage", "email.list", "email.read", "email.move", "email.folders"):
                     raise ServiceError("SOURCE_ACTION_UNAVAILABLE", 404)
                 view = self._view(row); result = view["result"]
                 parameters = view["proposal"]["parameters"]
@@ -441,6 +458,9 @@ class BetaRuntime:
                              else "Source externe non vérifiée.\n")+content[:3600]+("\n[EXTRAIT TRONQUÉ]" if len(content)>3600 else "")}
             if old is None:
                 db.execute("INSERT INTO turn_sources VALUES (?,?,?,?,?)", (client, conversation, turn_key, action_id, digest(text)))
+            if observation and result.get("schema")=="eidolon-state-verifier/1":
+                from .state_probe import observations as verifier_observations
+                return verifier_observations(result, action_id)
             return [observation] if observation else None
 
     def files(self, client, root, path):

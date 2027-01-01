@@ -1,0 +1,21 @@
+{
+  "id": "mail-imap",
+  "version": "v1.0.1",
+  "description": "Messagerie email Free Gmail Hotmail : IMAP TLS multi-comptes, lecture, tri et corbeille.",
+  "tools": [
+    "email.accounts",
+    "email.list",
+    "email.read",
+    "email.move",
+    "email.folders",
+    "email.triage"
+  ],
+  "file": "mail_extension.py",
+  "sha256": "942e3a9bf0939da7c1d2e8a44647ff0ef98cbf4dc5979630ab176edf4b6fa50b",
+  "network": [
+    "imap.free.fr:993",
+    "imap.gmail.com:993",
+    "outlook.office365.com:993"
+  ],
+  "skill_entry": "email.triage"
+}

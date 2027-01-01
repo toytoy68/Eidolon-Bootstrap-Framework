@@ -53,7 +53,7 @@ def body_limit(path):
 
 ROUTES = {"open", "recent", "turn", "page", "submit", "receipt", "resolve", "cancel_proposal", "cancel",
           "cancel_receipt", "media_results", "action_preview", "action_commit", "action_receipts", "files", "activity", "document_preview",
-          "library_page", "session_status", "session_revoke", "identity_status", "identity_begin", "identity_sample", "identity_confirm", "identity_cancel", "identity_delete", "identity_probe"}
+          "mail_status", "mail_folders", "mail_configure", "mail_oauth_begin", "mail_oauth_poll", "library_page", "session_status", "session_revoke", "identity_status", "identity_begin", "identity_sample", "identity_confirm", "identity_cancel", "identity_delete", "identity_probe"}
 CONFLICTS = ("PROPOSAL_STALE", "PROPOSAL_CHANGED", "PROPOSAL_ALREADY_SUBMITTED", "COMMAND_KEY_REUSED",
              "TURN_KEY_REUSED", "REPLY_ALREADY_RECORDED", "STORE_CHANGED", "NOT_UNCERTAIN", "NOT_A_CANDIDATE",
              "TURN_OUT_OF_ORDER", "CONVERSATION_FULL")
@@ -236,6 +236,39 @@ class ConversationAPI:
             raise APIError(503, "PROFILE_SERVICES_NOT_CONFIGURED")
         return self.services
 
+    def _mail(self, client):
+        from .mail_accounts import MailAccounts
+        from .toolbox_router import enabled
+        service=self._service()
+        if not enabled() or service.profile(client["client_id"])[0]!="toytoy":
+            raise APIError(403,"MAIL_NOT_ALLOWED")
+        return MailAccounts(service.path.parent,"toytoy")
+
+    def _mail_status(self, client, data):
+        _fields(data, set())
+        return self._mail(client).public()
+
+    def _mail_folders(self, client, data):
+        _fields(data, {"account"})
+        mail=self._mail(client)
+        from .toolbox import Toolbox
+        try:return Toolbox(self._service().path.parent,"toytoy").invoke("email.folders",data,mail.context())
+        except Exception:raise APIError(503,"MAIL_CONNECTION_NOT_CONFIRMED") from None
+
+    def _mail_configure(self, client, data):
+        # Credentials never pass through action receipts, history or the model.
+        try:return self._mail(client).add_password(data)
+        except (ValueError,OSError):raise APIError(400,"MAIL_CONFIGURATION_REFUSED") from None
+
+    def _mail_oauth_begin(self, client, data):
+        try:return self._mail(client).begin_microsoft(data)
+        except (ValueError,OSError):raise APIError(400,"MICROSOFT_AUTHORIZATION_UNAVAILABLE") from None
+
+    def _mail_oauth_poll(self, client, data):
+        _fields(data, {"session"})
+        try:return self._mail(client).poll_microsoft(data["session"])
+        except (ValueError,OSError):raise APIError(400,"MICROSOFT_AUTHORIZATION_UNAVAILABLE") from None
+
     def _library_page(self, client, data):
         _fields(data, {"root"}, {"after"})
         from .library_sync import Library
@@ -338,6 +371,12 @@ class ConversationAPI:
         _fields(data, {"conversation_id", "client_turn_key", "text"}, {"source_action"})
         self._own(client, data["conversation_id"])
         observations = None
+        if self.services is not None and data.get("source_action") is None:
+            from .toolbox_router import action_id as toolbox_action_id
+            extension_action = toolbox_action_id(self.services, client["client_id"], client["actor"],
+                data["conversation_id"], data["client_turn_key"], data["text"])
+            if extension_action is not None:
+                data = dict(data, source_action=extension_action)
         if self.services is not None and data.get("source_action") is None:
             from .skill_tools import action_id as skill_action_id
             skill_action = skill_action_id(self.services, client["client_id"], client["actor"],
