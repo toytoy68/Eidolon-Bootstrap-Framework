@@ -1,0 +1,36 @@
+Eidolon Core - mise a jour complete Windows
+Eidolon Core Technologies (ECT)
+Local AI • Modular • Reliable • Reproducible
+Version : 0.2.0-preview.3 - 1 janvier 2027
+
+POUR PASSER DE L'INSTALLATION DE CE JOUR A CETTE VERSION
+1. Termine ton message et ferme la conversation Eidolon.
+2. Dans les icones pres de l'horloge, quitte le compagnon Eidolon.
+   Si le panneau Pixy est encore ouvert, quitte-le aussi depuis son icone.
+3. Lance Eidolon-Setup-0.2.0-preview.3.exe, sous ton compte Windows habituel.
+4. Garde le dossier d'installation existant. Ne desinstalle pas la V1.
+5. A la fin, ouvre Eidolon. Ton raccourci et ton appairage restent utilisables.
+
+L'installateur remplace les composants Windows, dont le lanceur, le compagnon
+resident et le client natif. Il conserve connection.json et les cles protegees
+liees a ton compte Windows. Aucun nouvel appairage n'est necessaire pour une
+installation existante fonctionnelle.
+
+CAMERA
+Le panneau de commande Pixy ne s'ouvre plus au lancement. Les reglages de la
+camera restent dans la fenetre principale (oeil, en haut a gauche). Selectionne
+la Logitech Brio si plusieurs cameras sont presentes. La selection utilise les
+noms fournis par Windows, sans preference automatique pour la Pixy.
+Aucune camera ni aucun microphone n'est active automatiquement par cette mise
+a jour. Les commandes motorisees Pixy restent un utilitaire manuel specifique
+aux cameras Pixy : elles ne sont pas des commandes Brio.
+
+LES AMELIORATIONS COTE SERVEUR
+Le modele, la recherche memoire, l'inventaire systeme et l'acces Web sont geres
+par Core sur le serveur. Les changements deja deployes sont accessibles depuis
+cette application ; le paquet ne reinstalle pas le serveur ni les modeles.
+
+CE PAQUET
+Il contient l'installateur complet et cette notice. Il ne contient pas de cle
+privee ni de configuration personnelle. C'est une mise a jour pour ton
+installation existante, pas un paquet d'appairage pour un nouveau PC.

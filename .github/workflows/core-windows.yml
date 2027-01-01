@@ -192,15 +192,15 @@ jobs:
           }
           if ($null -ne (Get-ItemProperty -LiteralPath $registry -Name EidolonCore -ErrorAction SilentlyContinue)) { throw 'Startup value was not removed' }
           "$hash  eidolon-consultation.exe" | Out-File -Encoding ascii target/release/SHA256SUMS.txt
-      - name: Prepare the user ZIP
+      - name: Prepare the complete update ZIP
         shell: powershell
         run: |
-          $package=Join-Path $env:RUNNER_TEMP 'eidolon-pc-g286'
+          $package=Join-Path $env:RUNNER_TEMP 'eidolon-update'
           New-Item -ItemType Directory -Path $package | Out-Null
-          Copy-Item target/release/Eidolon.exe,target/release/eidolon-consultation.exe,target/release/Eidolon-camera.exe -Destination $package
-          Copy-Item ../windows/LIRE-MOI-G286.txt -Destination $package
+          Copy-Item target/release/installer/Eidolon-Setup-0.2.0-preview.3.exe -Destination $package
+          Copy-Item ../windows/MISE-A-JOUR-LISEZ-MOI.txt -Destination $package
           Get-ChildItem $package -File | ForEach-Object { ((Get-FileHash $_.FullName -Algorithm SHA256).Hash.ToLower()+'  '+$_.Name) } | Set-Content -Encoding ascii (Join-Path $package 'SHA256SUMS.txt')
-          Compress-Archive -Path (Join-Path $package '*') -DestinationPath target/release/eidolon-pc-g286.zip
+          Compress-Archive -Path (Join-Path $package '*') -DestinationPath target/release/Eidolon-Mise-a-jour-complete-0.2.0-preview.3.zip
       - uses: actions/upload-artifact@v4
         with:
           name: eidolon-windows-candidate
@@ -210,6 +210,6 @@ jobs:
             eidolon-core/desktop/tauri/target/release/Eidolon-camera.exe
             eidolon-core/desktop/tauri/target/release/Eidolon-compagnon.exe
             eidolon-core/desktop/tauri/target/release/installer/*.exe
-            eidolon-core/desktop/tauri/target/release/eidolon-pc-g286.zip
+            eidolon-core/desktop/tauri/target/release/Eidolon-Mise-a-jour-complete-0.2.0-preview.3.zip
             eidolon-core/desktop/tauri/target/release/SHA256SUMS.txt
             eidolon-core/desktop/windows/*.ps1

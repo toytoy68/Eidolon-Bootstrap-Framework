@@ -11,3 +11,11 @@ La correction du sélecteur Web est déployée sur le serveur avec sauvegarde da
 Validation locale : 29 tests de communication réussis, comprenant défaut Windows, choix explicite, remplacement Pixy par Brio sans capture et vérification du bundle généré. Le workflow `core-camera-panel.yml` vérifie le correctif sous Windows (processus cible contre homonyme dans un autre dossier, préservation, rejeu, collision, installation absente) et compile les lanceurs natifs. Son résultat doit être confirmé avant livraison du correctif.
 
 La Brio physique et le rendu sur le PC de toytoy n'ont pas été testés à distance. Aucun accès caméra ni mouvement n'a été demandé pendant ce travail.
+
+## Mise à jour complète demandée après la V1
+
+Toytoy confirme n'avoir appliqué aucun paquet depuis la première installation de ce jour. La livraison retenue devient donc l'installateur complet `0.2.0-preview.3`, avec le même AppId et le même chemin. Il remplace lanceur, compagnon résident, client Tauri et utilitaire Pixy. Le nouveau lanceur n'ouvre pas le panneau Pixy ; il n'est pas nécessaire de cumuler le script de renommage avec cette livraison.
+
+Le profil installé est prioritaire sur un éventuel dossier `connexion` ancien placé à côté de l'installateur. Les fichiers personnels non distribués ne sont pas supprimés. Le workflow Windows reconstruit tout le client, teste le DPAPI/appairage, l'installation, la mise à jour en place avec contrôle des empreintes et la désinstallation conservant la connexion. Les changements serveur de dialogue et de mémoire déjà déployés restent servis à l'application au lancement.
+
+La première CI du petit script de renommage a révélé une non-fermeture du processus synthétique ; la livraison a été suspendue et la résolution de chemin du processus a été revue via l'inventaire Windows CIM. Le résultat final Windows sera consigné après exécution complète. Ne pas utiliser les premiers jobs échoués comme preuve de validation.
