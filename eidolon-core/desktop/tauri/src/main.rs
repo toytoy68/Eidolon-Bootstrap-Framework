@@ -15,11 +15,18 @@
 
 mod origin;
 mod pairing;
+#[cfg(windows)]
+mod taskbar;
 
 use tauri::webview::{NewWindowResponse, PermissionKind, PermissionResponse};
 use tauri::{WebviewUrl, WebviewWindowBuilder};
 
 fn main() {
+    #[cfg(windows)]
+    if taskbar::process_identity().is_err() {
+        eprintln!("eidolon-consultation : identité Windows indisponible");
+        std::process::exit(2);
+    }
     // args_os/var_os: a non-UTF-8 value is refused by parse_port, never a panic or a silent default.
     let args: Vec<std::ffi::OsString> = std::env::args_os().skip(1).collect();
     let port = match origin::parse_port(&args, std::env::var_os("EIDOLON_CORE_PORT").as_ref()) {
@@ -44,8 +51,9 @@ fn main() {
             if let Some(script) = &auto_open {
                 window = window.initialization_script("Object.defineProperty(window, '__EIDOLON_DESKTOP_AUTOSTART', {value:true});").initialization_script(script);
             }
-            window
+            let window = window
                 .title("Eidolon")
+                .visible(false)
                 .inner_size(1100.0, 800.0)
                 .devtools(false)
                 .on_navigation(move |url| {
@@ -77,6 +85,23 @@ fn main() {
                     }
                 })
                 .build()?;
+            #[cfg(windows)]
+            {
+                let own = std::env::current_exe()?;
+                let directory = own.parent().ok_or("TASKBAR_DIRECTORY_MISSING")?;
+                let companion = directory.join("Eidolon-compagnon.exe");
+                let launcher = if companion.is_file() { companion } else { directory.join("Eidolon.exe") };
+                if !launcher.is_file() { return Err("TASKBAR_LAUNCHER_MISSING".into()); }
+                let hwnd = window.hwnd()?;
+                taskbar::configure(hwnd, &launcher)?;
+                let handle = hwnd.0 as isize;
+                window.on_window_event(move |event| {
+                    if matches!(event, tauri::WindowEvent::CloseRequested { .. }) {
+                        taskbar::clear(windows::Win32::Foundation::HWND(handle as *mut _));
+                    }
+                });
+            }
+            window.show()?;
             Ok(())
         })
         .run(tauri::generate_context!())
