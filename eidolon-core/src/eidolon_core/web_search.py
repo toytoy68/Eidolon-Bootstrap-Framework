@@ -24,6 +24,7 @@ import hmac
 import http.client
 import ipaddress
 import json
+import re
 import socket
 import threading
 import time
@@ -125,7 +126,7 @@ def _candidate_url(value):
 class SearxngProvider:
     """One local SearXNG instance. Thread-safe; holds no secret."""
 
-    def __init__(self, base_url, *, limits=None, language="fr", safesearch=1, connection_factory=None):
+    def __init__(self, base_url, *, limits=None, language="fr", safesearch=1, connection_factory=None, engines=None):
         self.scheme, self.host, self.port = _loopback_base(base_url)
         self.limits = limits or SearchLimits()
         if not isinstance(self.limits, SearchLimits):
@@ -134,9 +135,12 @@ class SearxngProvider:
             raise ContractError("invalid language")
         if safesearch not in (0, 1, 2):
             raise ContractError("safesearch must be 0, 1 or 2")
+        if engines is not None and (not isinstance(engines, str) or not re.fullmatch(r"[a-z][a-z0-9 _-]{0,39}(?:,[a-z][a-z0-9 _-]{0,39}){0,3}", engines)):
+            raise ContractError("invalid search engines")
+        self.engines = engines
         self.language, self.safesearch = language, safesearch
         self._factory = connection_factory
-        self.provider_id = "searxng/1"
+        self.provider_id = "searxng/1" + (":" + engines if engines else "")
 
     def _watchdog(self, conn, remaining):
         """Hard deadline: shut the socket down when time is up, whatever phase is blocking (headers dripped
@@ -168,7 +172,8 @@ class SearxngProvider:
         if any(ord(c) < 32 for c in query):
             raise ContractError("invalid search query")
         target = "/search?" + urllib.parse.urlencode({"q": query, "format": "json", "language": self.language,
-                                                       "safesearch": self.safesearch, "pageno": 1})
+                                                       "safesearch": self.safesearch, "pageno": 1,
+                                                       **({"engines": self.engines} if self.engines else {})})
         seconds = self.limits.timeout_seconds if seconds is None else min(seconds, self.limits.timeout_seconds)
         deadline = time.monotonic() + seconds
         conn, timer = self._connection(seconds), None

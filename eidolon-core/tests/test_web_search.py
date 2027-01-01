@@ -291,3 +291,14 @@ class HardDeadlineTests(unittest.TestCase):
         elapsed = time.monotonic() - start
         self.assertEqual((out["status"], out["error_code"]), ("TIMEOUT", "TIMEOUT"))
         self.assertLess(elapsed, 1.6)
+
+class EngineSelectionTests(unittest.TestCase):
+    def test_operator_selected_engine_is_encoded_and_receipted(self):
+        fake=Fake();self.addCleanup(fake.close)
+        provider=W.SearxngProvider(fake.base,engines='yahoo,google cse')
+        provider.query('titre',5)
+        params=urllib.parse.parse_qs(urllib.parse.urlsplit(fake.requests[0]['path']).query)
+        self.assertEqual(params['engines'],['yahoo,google cse'])
+        self.assertEqual(provider.provider_id,'searxng/1:yahoo,google cse')
+        for value in ('http://host','yahoo&token=x','yahoo\n',1,''):
+            with self.assertRaises(ContractError):W.SearxngProvider(fake.base,engines=value)
