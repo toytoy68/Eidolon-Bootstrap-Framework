@@ -111,7 +111,7 @@ internal static class EidolonLauncher {
     [DllImport("user32.dll")] private static extern bool ShowWindow(IntPtr window,int command);
     [STAThread]
     private static int Main(string[] args) {
-        Process tunnel=null, client=null, camera=null;
+        Process tunnel=null, client=null;
         string temporary=null, stage="initialisation";
         Mutex instance=null;bool ownsInstance=false;
         bool diagnostic=args.Length==1 && args[0]=="--diagnostic";
@@ -174,11 +174,7 @@ internal static class EidolonLauncher {
             start.EnvironmentVariables["EIDOLON_CONVERSATION_KEY"]=key;
             client=Process.Start(start); start.EnvironmentVariables.Remove("EIDOLON_CONVERSATION_KEY"); key=null;
             if(client==null) throw new InvalidOperationException("CLIENT_FAILED");
-            string cameraExe=Path.Combine(root,"Eidolon-camera.exe");
-            // An unavailable camera companion must not close an already working conversation.
-            if(File.Exists(cameraExe)) try {
-                camera=Process.Start(new ProcessStartInfo {FileName=cameraExe,WorkingDirectory=root,UseShellExecute=false});
-            } catch (System.ComponentModel.Win32Exception) { }
+            // Camera selection belongs to the main window. Hardware-specific panels are manual only.
             // Keep transport supervised for the lifetime of the app. Never replay a chat message.
             while(!client.WaitForExit(1000)) {
                 if(tunnel.HasExited) {
@@ -197,7 +193,7 @@ internal static class EidolonLauncher {
                 "Eidolon",MessageBoxButtons.OK,MessageBoxIcon.Error);
             return 2;
         } finally {
-            Stop(camera); Stop(client); Stop(tunnel);
+            Stop(client); Stop(tunnel);
             if(instance!=null) {if(ownsInstance)instance.ReleaseMutex();instance.Dispose();}
             if(temporary!=null) try { Directory.Delete(temporary,true); } catch { }
         }

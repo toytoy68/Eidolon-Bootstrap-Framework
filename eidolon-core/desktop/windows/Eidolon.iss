@@ -8,7 +8,7 @@
 #ifndef PayloadDir
   #error PayloadDir is required; use the verified generic Windows build directory.
 #endif
-#define AppVersion "0.2.0-preview.2"
+#define AppVersion "0.2.0-preview.3"
 [Setup]
 AppId=ECT.Eidolon.Desktop
 AppName=Eidolon
@@ -55,6 +55,8 @@ var
 begin
   if CurStep <> ssPostInstall then exit;
   { Optional private sidecar, never compiled into the public installer. }
+  { An upgrade always preserves the installed connection, even beside an old sidecar. }
+  if FileExists(ExpandConstant('{app}\connection.json')) then exit;
   SourceDirectory := ExpandConstant('{src}\connexion');
   if not FileExists(SourceDirectory + '\connection.json') then exit;
   ResultCode := -1;

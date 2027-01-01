@@ -1,2 +1,6 @@
 # Les scripts Bootstrap s'exécutent sous Linux : fins de ligne LF obligatoires.
 *.sh text eol=lf
+
+# Le bundle JS doit etre identique sur Windows et Linux.
+eidolon-core/desktop/connected/** text eol=lf
+eidolon-core/desktop/prototype/*.js text eol=lf

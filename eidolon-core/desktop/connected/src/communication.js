@@ -69,7 +69,6 @@
     var listeners = [], talk = null, speakEpoch = 0, player = null, talkEpoch = 0;
     var cameraEpoch = 0, cameraStream = null, permissionEpoch = {microphone:0, camera:0};
     var sttKey = null, ttsKey = null, automaticDone = null, resetListeners = [];
-    var manualDevice = { microphone:false, camera:false };
 
     function emit() { listeners.forEach(function (fn) { fn(snapshotState()); }); }
     function set(kind, state, reason) { st[kind].state = state; st[kind].reason = reason || null; emit(); }
@@ -100,10 +99,7 @@
         var lost = !found.some(function (d) { return d.id === dev.selected; });
         // G165: the microphone unplugged while talking: capture dropped at once, nothing transcribed.
         if (lost && dev.selected !== null && kind === "microphone" && dev.state === "capturing") { cancelTalk(); dev.state = "disabled"; dev.reason = "débranché"; }
-        if (kind === "camera" && !manualDevice.camera) {
-          var pixy = found.find(function (d) { return /pixy/i.test(d.label); });
-          if (pixy) { dev.selected = pixy.id; lost = false; }
-        }
+        // Keep the selected device while present; no camera brand overrides that choice.
         if (lost) dev.selected = found.length ? (found.find(function (d) { return d.id === "default"; }) || found[0]).id : null;
         if (!found.length && dev.state !== "permission_denied") { dev.state = "unavailable"; dev.reason = null; }
         else if (found.length && dev.state === "unavailable") { dev.state = "disabled"; dev.reason = null; }
@@ -151,7 +147,7 @@
     function select(kind, id) {
       if (!st[kind].devices.some(function (d) { return d.id === id; })) return false;
       disable(kind);
-      st[kind].selected = id; manualDevice[kind] = true;
+      st[kind].selected = id;
       if (st[kind].state === "ready") st[kind].state = "disabled";   // a new device needs its own permission
       emit();
       return true;
