@@ -14,17 +14,13 @@ PRIVATE = re.compile(r'(?i)(?:mot\s+de\s+passe|password|secret|token|api[_ -]?ke
 
 
 def query(text):
-    if type(text) is not str:
-        return None
-    match = PREFIX.fullmatch(text)
-    if not match:
-        return None
-    value = ' '.join(match.group(1).split())
-    return value if 3 <= len(value) <= 200 and not PRIVATE.search(value) else None
+    from .contextual_web import direct_query
+    return direct_query(text)
 
 
-def action_id(services, client, actor, conversation, turn_key, text):
-    value = query(text)
+def action_id(services, client, actor, conversation, turn_key, text, conversations=None):
+    from .contextual_web import resolve
+    value = query(text) or resolve(text,conversations,conversation,turn_key)
     if value is None:
         return None
     _, profile = services.profile(client)

@@ -370,6 +370,15 @@ class ConversationAPI:
     def _turn(self, client, data):
         _fields(data, {"conversation_id", "client_turn_key", "text"}, {"source_action"})
         self._own(client, data["conversation_id"])
+        if self.conversations.has_recorded_reply(data['conversation_id'],data['client_turn_key']):
+            # A router upgrade must not run a new tool for an already answered turn.
+            if self.services is not None:
+                self.services.turn_observations(client['client_id'],data['conversation_id'],
+                    data['client_turn_key'],data['text'],data.get('source_action'))
+            result=self.dialogue.respond(data['conversation_id'],client_id=client['client_id'],
+                client_turn_key=data['client_turn_key'],text=data['text'])
+            return {'protocol':PROTOCOL,'turn':result['turn'],'reply':result['reply'],
+                    'pending':False,'replayed':True,'model_called':False}
         observations = None
         followup = None
         if self.services is not None and data.get("source_action") is None:
@@ -398,7 +407,7 @@ class ConversationAPI:
                 if os.environ.get("EIDOLON_AUTO_WEB_EXPLICIT") == "1":
                     from .auto_web_router import action_id
                     web_action = action_id(self.services, client["client_id"], client["actor"],
-                        data["conversation_id"], data["client_turn_key"], data["text"])
+                        data["conversation_id"], data["client_turn_key"], data["text"], conversations=self.conversations)
                     if web_action is not None:
                         data = dict(data, source_action=web_action)
             observations = self.services.turn_observations(client["client_id"], data["conversation_id"],
