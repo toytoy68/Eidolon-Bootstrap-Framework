@@ -3353,3 +3353,7 @@ Maintenance Memory rétablie, ouverture Qdrant différée et diagnostics d’ét
 ## Codex/GPT — application Windows, 1 janvier 2027
 
 Demande directe de toytoy : installation propre, vraie application épinglable à la barre des tâches, connexion automatique. Base 860a33e2ccbc63197424b8b21876d1027c565440 ; branche isolée codex/windows-app-20270101. Réutiliser le compagnon et la fenêtre Tauri existants. Périmètre : relance depuis la barre des tâches, installation/appairage initial, construction et tests Windows, paquet personnel avec raccordement X399 vérifié. Aucun changement de Core/Memory/Darme en production.
+
+## Codex/GPT — latence mémoire et boîte à outils, 1 janvier 2027
+
+Demande directe toytoy : optimiser le rappel mesuré à 7,8–9,1 s et préparer une boîte à outils persistante. Core base cacf4e8b3df4c0ca4e34ccd84ffe46ab977d9e3b, branche isolée codex/toolbox-20270101. Memory base déployée c50446e781265e0033b31f57d95b46e52135cf1c, branche isolée codex/memory-latency-20270101. Profilage sans corpus exporté ; corrections et essais comparatifs avant déploiement réversible. Catalogue raccordé au registre existant, découvert/testé/disponible distincts ; aucune exécution automatique de code découvert.
