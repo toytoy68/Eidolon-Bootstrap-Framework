@@ -174,7 +174,8 @@ class BetaRuntime:
     def dialogue_context(self, client):
         from .dialogue_context import profile_context
         name, settings = self.profile(client)
-        return profile_context(name, settings, provider_configured=self.provider is not None)
+        return profile_context(name, settings, provider_configured=self.provider is not None,
+                               local_diagnostics_available=bool(getattr(self, "READONLY_SERVICES", ())))
 
     @staticmethod
     def _upload(parameters):
@@ -201,7 +202,21 @@ class BetaRuntime:
     def _parameters(self, p, action, parameters):
         if type(parameters) is not dict:
             raise ServiceError("INVALID_PARAMETERS")
-        if action == "system.inventory":
+        if action in ("skill.create", "skill.list", "skill.read"):
+            if p is not self.config["profiles"].get("toytoy"):
+                raise ServiceError("SKILL_NOT_ALLOWED", 403)
+            if action == "skill.create":
+                if not os.environ.get("EIDOLON_SKILL_MODEL_CONFIG") and not getattr(self, "skill_generator", None):
+                    raise ServiceError("SKILL_CREATOR_NOT_CONFIGURED", 503)
+                if set(parameters) != {"request"} or type(parameters["request"]) is not str or not 5 <= len(parameters["request"]) <= 1500 or "\0" in parameters["request"]:
+                    raise ServiceError("INVALID_SKILL_REQUEST")
+            elif action == "skill.list" and parameters != {}:
+                raise ServiceError("INVALID_SKILL_REQUEST")
+            elif action == "skill.read":
+                from .skill_tools import ID
+                if set(parameters) != {"id"} or type(parameters["id"]) is not str or not ID.fullmatch(parameters["id"]):
+                    raise ServiceError("INVALID_SKILL_REQUEST")
+        elif action == "system.inventory":
             if p is not self.config["profiles"].get("toytoy"):
                 raise ServiceError("SYSTEM_READ_NOT_ALLOWED", 403)
             if parameters != {}:
@@ -337,6 +352,18 @@ class BetaRuntime:
 
     def _execute(self, p, proposal):
         action, parameters = proposal["action"], proposal["parameters"]
+        if action in ("skill.create", "skill.list", "skill.read"):
+            self._parameters(p, action, parameters)
+            from .skill_tools import SkillStore, generate
+            store = SkillStore(self.path.parent, proposal["profile_id"])
+            if action == "skill.list": return store.listing()
+            if action == "skill.read": return store.read(parameters["id"])
+            available = ["system.inventory", "skill.create", "skill.list", "skill.read", "document.import"]
+            if getattr(self, "READONLY_SERVICES", ()): available += ["system.status", "service.status"]
+            if p["web_enabled"] and self.provider: available += ["web.search", "web.fetch"]
+            if p["file_roots"]: available += ["file.read", "document.read"]
+            if p["write_token_file"]: available += ["remember"]
+            return store.create(parameters["request"], proposal["id"], getattr(self, "skill_generator", None) or generate, available)
         if action == "system.inventory":
             self._parameters(p, action, parameters)
             from .system_inventory import collect
@@ -401,7 +428,7 @@ class BetaRuntime:
             observation = None
             if action_id is not None:
                 row = db.execute("SELECT * FROM actions WHERE id=? AND client=?", (action_id, client)).fetchone()
-                if row is None or row["state"] != "COMMITTED" or row["action"] not in ("system.inventory", "web.search", "web.fetch", "file.read", "document.import", "document.read"):
+                if row is None or row["state"] != "COMMITTED" or row["action"] not in ("system.inventory", "web.search", "web.fetch", "file.read", "document.import", "document.read", "skill.create", "skill.list", "skill.read"):
                     raise ServiceError("SOURCE_ACTION_UNAVAILABLE", 404)
                 view = self._view(row); result = view["result"]
                 parameters = view["proposal"]["parameters"]

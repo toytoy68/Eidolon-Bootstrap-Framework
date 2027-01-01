@@ -339,6 +339,12 @@ class ConversationAPI:
         self._own(client, data["conversation_id"])
         observations = None
         if self.services is not None and data.get("source_action") is None:
+            from .skill_tools import action_id as skill_action_id
+            skill_action = skill_action_id(self.services, client["client_id"], client["actor"],
+                data["conversation_id"], data["client_turn_key"], data["text"])
+            if skill_action is not None:
+                data = dict(data, source_action=skill_action)
+        if self.services is not None and data.get("source_action") is None:
             from .system_inventory import action_id
             inventory_action = action_id(self.services, client["client_id"], client["actor"],
                 data["conversation_id"], data["client_turn_key"], data["text"])
