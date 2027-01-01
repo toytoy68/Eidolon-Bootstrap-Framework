@@ -633,6 +633,17 @@ class ConversationStore:
                 "conversation_id": conversation_id, "items": items, "has_more": len(rows) > limit,
                 "next_after": items[-1]["turn"]["sequence"] if items else after}
 
+    def previous_reply(self, conversation_id, client_turn_key):
+        """Immediate predecessor, also stable when the current turn is replayed."""
+        with self._db() as db:
+            current=db.execute('SELECT sequence FROM turns WHERE conversation_id=? AND client_turn_key=?',
+                               (conversation_id,client_turn_key)).fetchone()
+            row=db.execute('''SELECT r.body, t.received_at FROM turns t
+                LEFT JOIN replies r ON r.turn_id=t.turn_id
+                WHERE t.conversation_id=? AND t.sequence<? ORDER BY t.sequence DESC LIMIT 1''',
+                (conversation_id,current[0] if current else 9223372036854775807)).fetchone()
+        return {'reply':self._load(row[0]) if row[0] else None,'received_at':row[1]} if row else None
+
     def context(self, conversation_id, *, max_turns=20, max_chars=16000):
         """Most recent turns and reply texts within a budget, oldest first (for the dialogue)."""
         if (type(max_turns) is not int or not 1 <= max_turns <= MAX_CONTEXT_TURNS

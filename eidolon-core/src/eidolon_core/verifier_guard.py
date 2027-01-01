@@ -7,7 +7,7 @@
 # ==========================================================
 """Companion service runs as eidolon-darme, never as the LLM/Core user.
 
-Fixed policy: authorized OS peer, four read-only operations, rate limit. No shell,
+Fixed policy: authorized OS peer, named read-only operations, rate limit. No shell,
 URLs, arbitrary arguments, email credentials or authority to mutate machines.
 """
 from collections import defaultdict,deque
@@ -21,7 +21,7 @@ import struct
 import threading
 import time
 
-ALLOWED=frozenset(('network.check','gpu.status','state.verify','diagnostics.deep'))
+ALLOWED=frozenset(('network.check','gpu.status','state.quick','state.verify','diagnostics.deep'))
 
 
 class Policy:

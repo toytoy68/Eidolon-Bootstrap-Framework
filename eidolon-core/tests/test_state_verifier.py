@@ -21,7 +21,9 @@ v=importlib.util.module_from_spec(spec);spec.loader.exec_module(v)
 @pytest.mark.parametrize('text,tool',[
  ('Est-ce que tu es connecté à Internet ?','network.check'),
  ('on est bien connecté au web ?','network.check'),
- ('Eidolon est-il opérationnel ?','state.verify'),
+ ('Eidolon est-il opérationnel ?','state.quick'),
+ ('Quel est l’état ?','state.quick'),
+ ('Fais un diagnostic système complet','diagnostics.deep'),
  ('Fais-moi un bilan d’Eidolon','state.verify'),
  ('Tes GPU sont libres ou occupés ?','gpu.status'),
  ('Pourquoi Eidolon est lent ?','diagnostics.deep'),
@@ -102,3 +104,60 @@ def test_numeric_arrays_are_not_mistaken_for_decimal_commas():
     result={'scope':'host','overall':'PARTIAL','authorization':{},'checks':[{'check':'host','state':'OBSERVED','observed_at':v.stamp(),'data':{'load':[1.76,1.14,0.9]}}]}
     evidence=observations(result,'c'*32)
     assert {'1.76','1.14','0.9'} <= _evidence_numbers(evidence[0]['text'])
+
+
+def test_quick_does_not_probe_memory_network_or_inference(monkeypatch):
+    monkeypatch.setattr(v,'host',lambda:{'sample':'host'})
+    monkeypatch.setattr(v,'gpu',lambda:{'sample':'gpu'})
+    def forbidden():raise AssertionError('expensive probe called')
+    monkeypatch.setattr(v,'network',forbidden)
+    result=v.invoke('state.quick',{}, {'memory_probe':forbidden,'inference_probe':forbidden})
+    assert {r['check'] for r in result['checks']}=={'host','gpu'}
+    assert all(r['state']=='OBSERVED' for r in result['checks'])
+
+
+def test_quick_followup_yes_no_replay_and_conversation_isolation(tmp_path,monkeypatch):
+    import json
+    from eidolon_core.beta_runtime import BetaRuntime
+    from eidolon_core.client_credentials import ClientCredentials
+    from eidolon_core.conversation_api import ConversationAPI
+    from eidolon_core.conversation_store import ConversationStore
+    from eidolon_core.diagnostics import synthetic_runtime
+    from eidolon_core.store import Store
+    from eidolon_core.dialogue import SimulatedDialogueModel
+    from eidolon_core.state_followup import decision
+    from eidolon_core.state_report import FOLLOWUP_QUESTION
+    from test_beta_runtime_g270 import config,Provider
+    monkeypatch.setenv('EIDOLON_TOOLBOX_AUTO_INSTALL','1')
+    calls=[]
+    def execute(state,profile,action,p):
+        calls.append(p['tool'])
+        return {'schema':'eidolon-state-verifier/1','mode':p['tool'],'scope':'host','overall':'PARTIAL','authorization':{'decision':'ALLOW'},
+                'checks':[{'check':'host','state':'UNAVAILABLE','observed_at':v.stamp()}]}
+    monkeypatch.setattr('eidolon_core.toolbox_router.execute',execute)
+    cfg=config(tmp_path);cfg['profiles']['toytoy']=cfg['profiles'].pop('user0');cfg['clients']['pc0']='toytoy'
+    service=BetaRuntime(cfg,provider=Provider());runtime=synthetic_runtime(Store(tmp_path/'core'));ConversationStore(runtime.store,create=True)
+    token=ClientCredentials(runtime.store,create=True).pair(client_id='pc0',actor='owner')['token']
+    api=ConversationAPI(runtime,dialogue_model=SimulatedDialogueModel(runtime.catalog),services=service)
+    def call(route,body):return api.handle('POST','/v1/conversations/'+route,{'Authorization':['Bearer '+token],'Content-Type':['application/json']},json.dumps(body).encode())
+    def turn(cid,key,text):
+        status,result=call('turn',{'conversation_id':cid,'client_turn_key':key,'text':text})
+        assert status==200,result
+        return result
+    try:
+        cid=call('open',{'client_key':'quick'})[1]['conversation_id']
+        other=call('open',{'client_key':'other'})[1]['conversation_id']
+        first=turn(cid,'q1','quel est l’état ?')
+        assert first['reply']['model_text'].endswith(FOLLOWUP_QUESTION)
+        assert calls==['state.quick']
+        assert decision(api.conversations,other,'yes','oui') is None
+        no=turn(cid,'q2','non');assert 'je m’arrête' in no['reply']['model_text'] and calls==['state.quick']
+        assert turn(cid,'q2','non')['replayed']
+        assert decision(api.conversations,cid,'q3','oui') is None
+        turn(cid,'q3','quel est l’état ?')
+        yes=turn(cid,'q4','oui');assert calls==['state.quick','state.quick','diagnostics.deep']
+        assert not yes['reply']['model_text'].endswith(FOLLOWUP_QUESTION)
+        assert turn(cid,'q4','oui')['replayed'] and len(calls)==3
+        turn(cid,'q5','salut')
+        assert decision(api.conversations,cid,'q6','oui') is None
+    finally:api.close()

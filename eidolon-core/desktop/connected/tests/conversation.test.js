@@ -724,3 +724,16 @@ test("G278: a successful explicit retry clears the previous network error", asyn
   assert.equal(final.error, null);
   assert.equal(s.calls[1].body.client_turn_key, s.calls[2].body.client_turn_key);
 });
+
+test("diagnostic consent displays progress only after Core's quick offer", async () => {
+  const offer={kind:"ANSWER",model:{model_id:"core/state-verifier-report/1"},model_text:"Contrôle rapide. Veux-tu que j’approfondisse le diagnostic système ?"};
+  let release;
+  const s=scripted([opened,turnReply(offer),()=>new Promise(resolve=>{release=resolve;})]);
+  const conv=C.createConversation({transport:s.transport});
+  await conv.open(KEY);await conv.send("quel est l’état ?");
+  const running=conv.send("oui");
+  assert.equal(conv.state().items[1].progress,"J’interroge le système en profondeur…");
+  assert.equal(conv.state().items[1].status,"sent");
+  release(turnReply({kind:"ANSWER",model_text:"Bilan détaillé"}));await running;
+  assert.equal(conv.state().items[1].status,"received");
+});

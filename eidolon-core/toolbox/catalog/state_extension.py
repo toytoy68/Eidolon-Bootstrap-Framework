@@ -128,15 +128,15 @@ def check(name,fn):
 
 def invoke(tool,params,context):
     if params!={}:raise ValueError('NO_DIAGNOSTIC_ARGUMENTS_ALLOWED')
-    functions={'network.check':{'network':network},'gpu.status':{'gpu':gpu},
+    functions={'network.check':{'network':network},'gpu.status':{'gpu':gpu},'state.quick':{'host':host,'gpu':gpu},
         'state.verify':{'host':host,'gpu':gpu,'storage':storage,'inference':model_status,'services':services,'network':network,'memory':context['memory_probe']}}
     functions['diagnostics.deep']=dict(functions['state.verify'],inference_probe=context['inference_probe'])
     if tool not in functions:raise ValueError('TOOL_NOT_SUPPORTED')
     selected=functions[tool];pool=concurrent.futures.ThreadPoolExecutor(max_workers=len(selected));start=time.monotonic()
-    futures={pool.submit(check,k,f):k for k,f in selected.items()};done,pending=concurrent.futures.wait(futures,timeout=12 if tool=='diagnostics.deep' else 7)
+    futures={pool.submit(check,k,f):k for k,f in selected.items()};done,pending=concurrent.futures.wait(futures,timeout=12 if tool=='diagnostics.deep' else 2 if tool=='state.quick' else 7)
     rows=[f.result() for f in done]+[{'check':futures[f],'state':'UNAVAILABLE','observed_at':stamp(),'reason':'DEADLINE'} for f in pending]
     pool.shutdown(wait=False,cancel_futures=True)
-    return {'schema':'eidolon-state-verifier/1','observed_at':stamp(),'duration_ms':round((time.monotonic()-start)*1000,1),
+    return {'schema':'eidolon-state-verifier/1','mode':tool,'observed_at':stamp(),'duration_ms':round((time.monotonic()-start)*1000,1),
         'checks':sorted(rows,key=lambda r:r['check']),'read_only':True,'scope':'core_host_and_configured_memory_bridge',
         'overall':'PARTIAL' if any(r['state']!='OBSERVED' for r in rows) else 'MEASUREMENTS_AVAILABLE_NOT_A_COMPLETE_HEALTH_GUARANTEE',
         'no_reply_is_not_proof_of_power_off':True,'post_action_power_verification':'not_connected',

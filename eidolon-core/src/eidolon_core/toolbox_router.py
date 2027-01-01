@@ -44,7 +44,7 @@ def execute(state,profile,action,p):
     if action=='toolbox.install':return box.install(p['package'])
     if action=='toolbox.call':
         from .state_probe import context, authorize
-        guarded=p['tool'] in ('network.check','gpu.status','state.verify','diagnostics.deep')
+        guarded=p['tool'] in ('network.check','gpu.status','state.quick','state.verify','diagnostics.deep')
         if guarded:
             try:permission=authorize(p['tool'])
             except Exception:return {'status':'DARME_GUARD_UNAVAILABLE_OR_DENIED','verified':False,'measurements':None}
@@ -71,7 +71,9 @@ def intent(text):
     t=''.join(c for c in unicodedata.normalize('NFKD',text.lower()) if not unicodedata.combining(c)).strip()
     current=not re.search(r'\b(hier|ancien\w*|avant|comment fonctionne|explique|pourrait|devrait)\b',t)
     selected=None
-    if current and re.search(r'\b(pourquoi|diagnostic approfondi)\b',t) and re.search(r'\b(lent\w*|latence|ralenti\w*)\b',t):selected='diagnostics.deep'
+    if current and re.search(r'\b(diagnostic|bilan|analyse) (?:systeme )?(complet|approfondi|detaille)\w*\b',t) and re.search(r'\b(systeme|eidolon|diagnostic)\b',t):selected='diagnostics.deep'
+    elif current and re.search(r'\b(pourquoi|diagnostic approfondi)\b',t) and re.search(r'\b(lent\w*|latence|ralenti\w*)\b',t):selected='diagnostics.deep'
+    elif current and (re.fullmatch(r"(?:quel est |c.est quoi |donne.moi )?(?:l.etat|ton etat|etat)(?: du systeme| d.eidolon)?\s*[?!.]*",t) or re.search(r'\b(operationnel\w*|tout fonctionne|systeme.*fonctionne)\b',t)):selected='state.quick'
     elif current and re.search(r'\b(operationnel\w*|bilan d.eidolon|etat d.eidolon|tout fonctionne|systeme.*fonctionne)\b',t):selected='state.verify'
     elif current and re.search(r'\b(internet|reseau|web)\b',t) and re.search(r'\b(connecte\w*|connexion|acces|disponible|fonctionne)\b',t):selected='network.check'
     elif current and re.search(r'\b(gpu|v100|cartes? graphiques?|cg)\b',t) and re.search(r'\b(libre\w*|occupe\w*|disponible\w*|charge\w*|etat|utilisation)\b',t):selected='gpu.status'
@@ -89,9 +91,9 @@ def intent(text):
     return None
 
 
-def action_id(services,client,actor,conversation,key,text):
+def action_id(services,client,actor,conversation,key,text,selected=None):
     if not enabled() or services.profile(client)[0]!='toytoy':return None
-    selected=intent(text)
+    selected=selected or intent(text)
     if selected is None:return None
     action,p=selected
     request=hashlib.sha256(('toolbox/1\0'+client+'\0'+conversation+'\0'+key).encode()).hexdigest()

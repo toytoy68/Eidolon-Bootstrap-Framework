@@ -7,8 +7,29 @@
 # ==========================================================
 import json
 
+FOLLOWUP_QUESTION='Veux-tu que j’approfondisse le diagnostic système ?'
+
+
+def quick_report(rows,dates):
+    by_name={r['check']:r for r in rows}
+    complete=all(by_name.get(k,{}).get('state')=='OBSERVED' for k in ('host','gpu'))
+    lines=['Contrôle rapide effectué : CPU, RAM et GPU accessibles.' if complete else 'Contrôle rapide partiel : certaines mesures sont indisponibles.']
+    for name in ('host','gpu'):
+        row=by_name.get(name,{})
+        if row.get('state')!='OBSERVED':lines.append(name.upper()+' : état inconnu.');continue
+        data=row['data']
+        if name=='host':
+            lines.append('CPU : charge '+str(data['load_1_5_15'][0])+' ; RAM utilisée : '+str(data['ram_used_percent'])+' %.')
+        else:
+            if not data['gpus']:lines.append('Aucun GPU remonté par le contrôle.')
+            for gpu in data['gpus']:
+                lines.append(gpu['name']+' : utilisation '+str(gpu['utilization_percent'])+' %, VRAM '+str(gpu['vram_used_mib'])+'/'+str(gpu['vram_total_mib'])+' MiB.')
+    lines+=['Mesures : '+min(dates)+'. Réseau, mémoire Eidolon et services restent à vérifier.',FOLLOWUP_QUESTION]
+    return '\n'.join(lines)
+
 
 def handles(observations):
+    if any(o.get('source')=='state.followup' and o.get('text')=='DEEP_DIAGNOSTIC_DECLINED' for o in observations):return True
     if any(o.get('source')=='state.verifier' for o in observations):return True
     for o in observations:
         if o.get('source')=='toolbox.call' and 'DARME_GUARD_UNAVAILABLE_OR_DENIED' in o.get('text',''):return True
@@ -20,12 +41,16 @@ class StateReport:
     requires_gpu=False
 
     def reply(self,text,history,memory,observations=None,media=None,personality=None):
-        rows=[];dates=[];unknown=False;guard=None
+        rows=[];dates=[];unknown=False;guard=None;mode=None
         for observation in observations or []:
             if observation.get('source')!='state.verifier':continue
             if observation.get('freshness')!='fresh':unknown=True;continue
-            value=json.loads(observation['text']);rows+=value['checks'];dates.append(observation['observed_at']);guard=value.get('authorization')
-        if not rows:
+            value=json.loads(observation['text']);rows+=value['checks'];dates.append(observation['observed_at']);guard=value.get('authorization');mode=value.get('mode')
+        if any(o.get('source')=='state.followup' and o.get('text')=='DEEP_DIAGNOSTIC_DECLINED' for o in observations or []):
+            answer='D’accord, je m’arrête au contrôle rapide.'
+        elif mode=='state.quick' and rows and not unknown:
+            answer=quick_report(rows,dates)
+        elif not rows:
             answer='Je ne peux pas confirmer cet état : '+('les observations disponibles sont périmées.' if unknown else 'la garde Darme est indisponible ou a refusé le diagnostic. Aucun contrôle actuel n’a été réalisé.')
         else:
             lines=['Vérifications horodatées : '+min(dates)+'.']
