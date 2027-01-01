@@ -27,6 +27,8 @@ try {
     $hash=(Get-FileHash $exe).Hash
     $target=Start-Process $exe -PassThru -WindowStyle Hidden
     $other=Start-Process (Join-Path $unrelated 'Eidolon-camera.exe') -PassThru -WindowStyle Hidden
+    # Observe the synthetic processes before applying the update.
+    Get-CimInstance Win32_Process -Filter "Name = 'Eidolon-camera.exe'" | Select-Object ProcessId,ExecutablePath | Format-Table | Out-Host
     $script=Join-Path $PSScriptRoot 'disable-camera-panel.ps1'
     $result=(& powershell -NoProfile -File $script -InstallDirectory $install -AsJson) | ConvertFrom-Json
     if ($LASTEXITCODE -ne 0 -or $result.state -ne 'MANUAL_ONLY') { throw 'First application failed' }

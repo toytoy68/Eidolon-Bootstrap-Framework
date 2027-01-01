@@ -43,12 +43,14 @@ try {
     } else {
         if (Test-Path -LiteralPath $manual) { throw 'Les deux noms existent : aucun fichier remplace.' }
         $before = (Get-FileHash -LiteralPath $source -Algorithm SHA256).Hash
-        foreach ($process in @(Get-Process -Name 'Eidolon-camera' -ErrorAction SilentlyContinue)) {
-            $path = $null
-            try { $path = $process.Path } catch { }
-            if ($path -and [string]::Equals($path, $source, [StringComparison]::OrdinalIgnoreCase)) {
-                Stop-Process -InputObject $process -ErrorAction Stop
-                if (-not $process.WaitForExit(3000)) { throw 'Le panneau camera ne se ferme pas.' }
+        foreach ($candidate in @(Get-CimInstance Win32_Process -Filter "Name = 'Eidolon-camera.exe'")) {
+            $candidatePath = $candidate.ExecutablePath
+            if ($candidatePath -and [string]::Equals([IO.Path]::GetFullPath($candidatePath), $source, [StringComparison]::OrdinalIgnoreCase)) {
+                $process = Get-Process -Id $candidate.ProcessId -ErrorAction SilentlyContinue
+                if ($process) {
+                    Stop-Process -InputObject $process -ErrorAction Stop
+                    if (-not $process.WaitForExit(3000)) { throw 'Le panneau camera ne se ferme pas.' }
+                }
             }
         }
         [IO.File]::Move($source, $manual)
