@@ -79,7 +79,7 @@ def test_real_api_route_persists_once_and_does_not_execute_recipe(tmp_path,monke
     api=ConversationAPI(runtime,dialogue_model=model,services=services)
     def call(route,body):return api.handle('POST','/v1/conversations/'+route,{'Authorization':['Bearer '+token],'Content-Type':['application/json']},json.dumps(body).encode())
     try:
-        _,opened=call('open',{'client_key':'test'});body={'conversation_id':opened['conversation_id'],'client_turn_key':'create','text':'crée un skill pour diagnostiquer le serveur'}
+        _,opened=call('open',{'client_key':'test'});body={'conversation_id':opened['conversation_id'],'client_turn_key':'create','text':MAIL_REQUEST}
         status,result=call('turn',body);assert status==200 and result['reply']['kind']=='ANSWER'
         replay=call('turn',body)[1];assert replay['replayed'] and len(generated)==1
         receipt=services.receipts('pc0')[0];sid=receipt['result']['id']
@@ -106,3 +106,30 @@ def test_generator_uses_local_model_with_constrained_schema(monkeypatch):
     model=OllamaModel(OllamaConfig(endpoint='http://127.0.0.1:11434',model='fixture',keep_alive=-1),Transport())
     monkeypatch.setattr(config_module,'load_model',lambda path:model)
     assert generate('diagnostiquer le serveur',['system.inventory'])==recipe()
+
+
+MAIL_REQUEST = "très bien ! j'ai besoin que tu créer un skill pour relever mes mails sur plusieurs adresses email. que tu check si les mails sont du spam de publicité a supprimer, trié les mails concernant des factures ou annonces de paiement et me signaler les messages nécessitant une réponse !"
+
+@pytest.mark.parametrize('prefix',[
+    'très bien ! j’ai besoin que tu créer', 'peux-tu me créer', 'pourrais-tu créer',
+    'est-ce que tu peux me créer', 'je voudrais que tu me crées',
+    'merci ! je souhaite créer', 'Eidolon, prépare-moi', 'je veux te demander de créer'])
+def test_natural_direct_creation(prefix):
+    assert intent(prefix+' un skill pour analyser mes mails') == ('skill.create',{'request':'analyser mes mails'})
+
+
+def test_exact_reported_mail_request_retains_all_requirements():
+    assert intent(MAIL_REQUEST)==('skill.create',{'request':MAIL_REQUEST.split('pour ',1)[1]})
+
+
+@pytest.mark.parametrize('text',[
+    'ne crée pas un skill pour analyser mes mails',
+    'je ne veux pas que tu créer un skill pour analyser mes mails',
+    'peux-tu expliquer comment créer un skill pour analyser mes mails ?',
+    'Voici un exemple : peux-tu créer un skill pour analyser mes mails ?',
+    'Il a dit : crée un skill pour analyser mes mails',
+    'si je te demandais de créer un skill pour analyser mes mails',
+    'je voudrais savoir comment créer un skill pour analyser mes mails',
+])
+def test_discussion_is_not_creation(text):
+    assert intent(text) is None
