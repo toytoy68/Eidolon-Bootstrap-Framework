@@ -15,6 +15,12 @@ using System.Threading;
 using System.Windows.Forms;
 
 internal static class ResidentArguments {
+    internal static string ImportDirectory(string[] args) {
+        if (args.Length == 0 || args[0] != "--import-connection") return null;
+        if (args.Length != 2 || String.IsNullOrWhiteSpace(args[1]) || !Path.IsPathRooted(args[1]))
+            throw new ArgumentException("IMPORT_PATH_INVALID");
+        return Path.GetFullPath(args[1]);
+    }
     internal static bool Background(string[] args) {
         if (args.Length == 0) return false;
         if (args.Length == 1 && args[0] == "--background") return true;
@@ -129,6 +135,11 @@ internal static class EidolonResident {
     [STAThread]
     private static int Main(string[] args) {
         try {
+            string import = ResidentArguments.ImportDirectory(args);
+            if (import != null) {
+                PairingImport.Import(import, AppDomain.CurrentDomain.BaseDirectory);
+                return 0;
+            }
             bool background = ResidentArguments.Background(args);
             string name = "Local\\EidolonResident-" + WindowsIdentity.GetCurrent().User.Value;
             bool created;

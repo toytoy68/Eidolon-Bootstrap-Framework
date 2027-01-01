@@ -2,7 +2,7 @@ name: Core Windows candidate
 on:
   workflow_dispatch:
   push:
-    branches: [feat/eidolon-core-v0.1, codex/client-resident-ci-20261107]
+    branches: [feat/eidolon-core-v0.1, codex/client-resident-ci-20261107, codex/windows-app-20270101]
     paths:
       - 'eidolon-core/desktop/tauri/**'
       - 'eidolon-core/desktop/windows/**'
@@ -116,6 +116,22 @@ jobs:
           if ($uninstall.ExitCode -ne 0) { throw 'Uninstaller failed' }
           if (Test-Path $startup) { throw 'Startup shortcut survived uninstall' }
           if (-not (Test-Path (Join-Path $destination 'connection.json'))) { throw 'Uninstaller deleted user connection' }
+          # A fresh personal installation imports only the optional private sidecar.
+          # These are deliberately synthetic bytes, not a usable SSH key.
+          $sidecar=Join-Path $output 'connexion'
+          New-Item -ItemType Directory -Path $sidecar | Out-Null
+          @{server='192.0.2.1';user='setup-fixture';port=8767;host_key=('ssh-ed25519 '+('A'*68))} | ConvertTo-Json | Set-Content -Encoding utf8 (Join-Path $sidecar 'connection.json')
+          ('-----BEGIN OPENSSH PRIVATE KEY-----'+[Environment]::NewLine+('A'*100)+[Environment]::NewLine+'-----END OPENSSH PRIVATE KEY-----') | Set-Content -Encoding ascii (Join-Path $sidecar 'desktop-identity')
+          $fresh=Join-Path $env:RUNNER_TEMP 'eidolon-fresh-install-check'
+          try {
+            $install=Start-Process $setup.FullName -ArgumentList @('/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART',('/DIR="'+$fresh+'"')) -Wait -PassThru
+            if ($install.ExitCode -ne 0) { throw 'Fresh personal installation failed' }
+            $configured=Get-Content (Join-Path $fresh 'connection.json') -Raw | ConvertFrom-Json
+            if ($configured.user -ne 'setup-fixture') { throw 'Personal sidecar was not imported' }
+            if (Test-Path (Join-Path $fresh 'desktop-identity')) { throw 'Installer copied a plaintext identity into the app' }
+            $uninstall=Start-Process (Join-Path $fresh 'unins000.exe') -ArgumentList @('/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART') -Wait -PassThru
+            if ($uninstall.ExitCode -ne 0) { throw 'Fresh uninstall failed' }
+          } finally { Remove-Item -LiteralPath $sidecar -Recurse -Force }
       - name: Parse Windows scripts and exercise side-effect-free previews
         shell: powershell
         run: |

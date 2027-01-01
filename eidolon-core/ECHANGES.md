@@ -3348,3 +3348,8 @@ Autorisation toytoy : traiter les priorités proposées après audit. Base 766bf
 ### Clôture du lot maintenance et Darme — 21 novembre 2026
 
 Maintenance Memory rétablie, ouverture Qdrant différée et diagnostics d’étape déployés avec sauvegarde ; cause historique non reproduite, corpus/index inchangés. Rupture réelle Store/outbox corrigée et reprises après crash testées. Adaptateur text.stats isolé opt-in qualifié, non activé globalement. Suite Core : 2478 réussis, 24 ignorés, 1349 sous-tests ; lot final ciblé : 35 réussis. Core #17/#18 et Memory #7 intégrées. Pont Git NAS toujours bloqué faute d’accès au checkout/journaux du service. Rapport : docs/studies/2026-11-21-maintenance-darme/. Hôte conservé allumé.
+
+
+## Codex/GPT — application Windows, 1 janvier 2027
+
+Demande directe de toytoy : installation propre, vraie application épinglable à la barre des tâches, connexion automatique. Base 860a33e2ccbc63197424b8b21876d1027c565440 ; branche isolée codex/windows-app-20270101. Réutiliser le compagnon et la fenêtre Tauri existants. Périmètre : relance depuis la barre des tâches, installation/appairage initial, construction et tests Windows, paquet personnel avec raccordement X399 vérifié. Aucun changement de Core/Memory/Darme en production.

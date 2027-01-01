@@ -18,6 +18,11 @@ internal static class ResidentTests {
         Check(!ResidentArguments.Background(new string[0]), "interactive launch");
         Check(ResidentArguments.Background(new[]{"--background"}), "silent startup");
         Refused(() => ResidentArguments.Background(new[]{"--background", "--shell"}));
+        Check(ResidentArguments.ImportDirectory(new string[0]) == null, "normal launch does not import");
+        Refused(() => ResidentArguments.ImportDirectory(new[]{"--import-connection"}));
+        Refused(() => ResidentArguments.ImportDirectory(new[]{"--import-connection", "relative"}));
+        Refused(() => ResidentArguments.ImportDirectory(new[]{"--import-connection", Path.GetTempPath(), "extra"}));
+        Check(ResidentArguments.ImportDirectory(new[]{"--import-connection", Path.GetTempPath()}) == Path.GetFullPath(Path.GetTempPath()), "absolute import directory");
         string root = Path.Combine(Path.GetTempPath(), "eidolon-import-test-" + Guid.NewGuid().ToString("N"));
         Directory.CreateDirectory(root);
         string account = null;

@@ -8,7 +8,7 @@
 #ifndef PayloadDir
   #error PayloadDir is required; use the verified generic Windows build directory.
 #endif
-#define AppVersion "0.2.0-preview.1"
+#define AppVersion "0.2.0-preview.2"
 [Setup]
 AppId=ECT.Eidolon.Desktop
 AppName=Eidolon
@@ -41,8 +41,25 @@ Source: "{#PayloadDir}\Eidolon-compagnon.exe"; DestDir: "{app}"; Flags: ignoreve
 Source: "{#PayloadDir}\eidolon-consultation.exe"; DestDir: "{app}"; Flags: ignoreversion
 Source: "{#PayloadDir}\Eidolon-camera.exe"; DestDir: "{app}"; Flags: ignoreversion
 [Icons]
-Name: "{group}\Eidolon"; Filename: "{app}\Eidolon-compagnon.exe"
-Name: "{userdesktop}\Eidolon"; Filename: "{app}\Eidolon-compagnon.exe"; Tasks: desktopicon
+Name: "{group}\Eidolon"; Filename: "{app}\Eidolon-compagnon.exe"; AppUserModelID: "ECT.Eidolon.Desktop"
+Name: "{userdesktop}\Eidolon"; Filename: "{app}\Eidolon-compagnon.exe"; AppUserModelID: "ECT.Eidolon.Desktop"; Tasks: desktopicon
 Name: "{userstartup}\Eidolon"; Filename: "{app}\Eidolon-compagnon.exe"; Parameters: "--background"; Tasks: startup
 [Run]
-Filename: "{app}\Eidolon-compagnon.exe"; Parameters: "--background"; Description: "Ouvrir le compagnon Eidolon"; Flags: postinstall nowait skipifsilent
+Filename: "{app}\Eidolon-compagnon.exe"; Description: "Ouvrir Eidolon"; Flags: postinstall nowait skipifsilent
+
+[Code]
+procedure CurStepChanged(CurStep: TSetupStep);
+var
+  SourceDirectory: String;
+  ResultCode: Integer;
+begin
+  if CurStep <> ssPostInstall then exit;
+  { Optional private sidecar, never compiled into the public installer. }
+  SourceDirectory := ExpandConstant('{src}\connexion');
+  if not FileExists(SourceDirectory + '\connection.json') then exit;
+  ResultCode := -1;
+  if (not Exec(ExpandConstant('{app}\Eidolon-compagnon.exe'),
+      '--import-connection "' + SourceDirectory + '"', ExpandConstant('{app}'),
+      SW_HIDE, ewWaitUntilTerminated, ResultCode)) or (ResultCode <> 0) then
+    RaiseException('Eidolon est installé, mais la connexion n''a pas été importée. Relancez l''installation avec le dossier connexion complet.');
+end;
