@@ -30,8 +30,8 @@ try {
     $script=Join-Path $PSScriptRoot 'disable-camera-panel.ps1'
     $result=(& powershell -NoProfile -File $script -InstallDirectory $install -AsJson) | ConvertFrom-Json
     if ($LASTEXITCODE -ne 0 -or $result.state -ne 'MANUAL_ONLY') { throw 'First application failed' }
-    $target.Refresh();$other.Refresh()
-    if (-not $target.HasExited -or $other.HasExited) { throw 'Wrong process stopped' }
+    if (Get-Process -Id $target.Id -ErrorAction SilentlyContinue) { throw 'Target process still running' }
+    if (-not (Get-Process -Id $other.Id -ErrorAction SilentlyContinue)) { throw 'Unrelated process stopped' }
     if ((Get-FileHash (Join-Path $install 'Eidolon-Pixy-manuel.exe')).Hash -ne $hash) { throw 'Binary changed' }
     if ((Get-FileHash (Join-Path $install 'connection.json')).Hash -ne $connectionHash) { throw 'Connection changed' }
     $again=(& powershell -NoProfile -File $script -InstallDirectory $install -AsJson) | ConvertFrom-Json
