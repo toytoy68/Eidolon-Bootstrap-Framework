@@ -86,6 +86,14 @@ def validate_config(raw):
     return json.loads(encode(raw))
 
 
+def operator_profile(config):
+    """Trusted deployment setting; never selected by a model or request payload."""
+    name = os.environ.get("EIDOLON_OPERATOR_PROFILE", "toytoy")
+    if not identifier(name) or name not in config["profiles"]:
+        raise ValueError("invalid operator profile binding")
+    return config["profiles"][name]
+
+
 class BetaRuntime:
     @classmethod
     def load(cls, filename):
@@ -206,11 +214,11 @@ class BetaRuntime:
             raise ServiceError("INVALID_PARAMETERS")
         from .toolbox_router import ACTIONS, validate
         if action in ACTIONS:
-            if p is not self.config["profiles"].get("toytoy"):
+            if p is not operator_profile(self.config):
                 raise ServiceError("TOOLBOX_NOT_ALLOWED", 403)
             validate(action, parameters)
         elif action in ("skill.create", "skill.list", "skill.read"):
-            if p is not self.config["profiles"].get("toytoy"):
+            if p is not operator_profile(self.config):
                 raise ServiceError("SKILL_NOT_ALLOWED", 403)
             if action == "skill.create":
                 if not os.environ.get("EIDOLON_SKILL_MODEL_CONFIG") and not getattr(self, "skill_generator", None):
@@ -224,7 +232,7 @@ class BetaRuntime:
                 if set(parameters) != {"id"} or type(parameters["id"]) is not str or not ID.fullmatch(parameters["id"]):
                     raise ServiceError("INVALID_SKILL_REQUEST")
         elif action == "system.inventory":
-            if p is not self.config["profiles"].get("toytoy"):
+            if p is not operator_profile(self.config):
                 raise ServiceError("SYSTEM_READ_NOT_ALLOWED", 403)
             if parameters != {}:
                 raise ServiceError("INVALID_SYSTEM_PARAMETERS")
