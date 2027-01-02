@@ -39,13 +39,13 @@ def action_id(services, client, actor, conversation, turn_key, text, conversatio
 import importlib.util
 import os
 
-LOCAL_REQUEST = re.compile(r'^\\s*(?:eidolon[, :]+)?(?:vérifie|verifie|consulte|contrôle|controle)\\s+(?:(?:le|les|la)\\s+)?(?:statut|état|etat|ressources|mémoire|memoire|ram|cpu|service)\\b.*$', re.I | re.S)
+LOCAL_REQUEST = re.compile(r'^\s*(?:eidolon[, :]+)?(?:vérifie|verifie|consulte|contrôle|controle)\s+(?:(?:le|les|la)\s+)?(?:statut|état|etat|ressources|mémoire|memoire|ram|cpu|service)\b.*$', re.I | re.S)
 
 
 def local_action_id(services, client, actor, conversation, turn_key, text):
     if type(text) is not str or len(text) > 300 or not LOCAL_REQUEST.fullmatch(text):
         return None
-    if re.search(r'(?i)\\b(?:supprime|efface|redémarre|redemarre|arrête|arrete|modifie|installe|désactive|desactive|transfère|transfere|envoie|secret|password|mot\\s+de\\s+passe|token|sudo|shell)\\b', text):
+    if re.search(r'(?i)\b(?:supprime|efface|redémarre|redemarre|arrête|arrete|modifie|installe|désactive|desactive|transfère|transfere|envoie|secret|password|mot\s+de\s+passe|token|sudo|shell)\b', text):
         return None
     profile, _ = services.profile(client)
     operator = os.environ.get("EIDOLON_OPERATOR_PROFILE", "toytoy")
@@ -71,7 +71,7 @@ def local_action_id(services, client, actor, conversation, turn_key, text):
         action, parameters = "service.status", args
     else:
         return None
-    key = hashlib.sha256(("auto-readonly/1\\0" + client + "\\0" + conversation + "\\0" + turn_key).encode()).hexdigest()[:32]
+    key = hashlib.sha256(("auto-readonly/1\0" + client + "\0" + conversation + "\0" + turn_key).encode()).hexdigest()[:32]
     preview = services.preview(client, actor, key, action, parameters)
     receipt = services.commit(client, preview["proposal"]["id"], preview["sha256"])
     if receipt["state"] != "COMMITTED" or receipt.get("result", {}).get("status") != "OK":
