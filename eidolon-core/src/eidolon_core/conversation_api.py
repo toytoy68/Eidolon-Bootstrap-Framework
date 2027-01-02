@@ -410,6 +410,16 @@ class ConversationAPI:
                         data["conversation_id"], data["client_turn_key"], data["text"], conversations=self.conversations)
                     if web_action is not None:
                         data = dict(data, source_action=web_action)
+            if (data.get("source_action") is None
+                    and os.environ.get("EIDOLON_LOCAL_ROUTER") == "1"):
+                from .auto_web_router import local_action_id
+                try:
+                    local_action = local_action_id(self.services, client["client_id"], client["actor"],
+                        data["conversation_id"], data["client_turn_key"], data["text"])
+                except (OSError, TimeoutError, ValueError, RuntimeError):
+                    local_action = None
+                if local_action is not None:
+                    data = dict(data, source_action=local_action)
             observations = self.services.turn_observations(client["client_id"], data["conversation_id"],
                 data["client_turn_key"], data["text"], data.get("source_action"))
         elif "source_action" in data:

@@ -521,6 +521,17 @@ def evidence_check(reply, *, text, history, memory, observations):
     sent = [text] + [t.get("user") or "" for t in history or ()]
     sent += [str(i.get("content", "")) for i in (memory or {}).get("items", ())] if memory else []
     sent += [o.get("text") or "" for o in observations or ()]
+    # G096: validate cited URL provenance for verified research receipts, not factual truth.
+    if any(o.get("source") == "web.research" for o in observations or ()):
+        from .web_citation_guard import check as web_citation_check
+        check = web_citation_check(reply["model_text"], observations)
+        if check["unsupported_urls"]:
+            old = reply.get("citations") or {"claimed": [], "unsupported": []}
+            old["unsupported"] = sorted(set(old["unsupported"] + check["unsupported_urls"]))[:20]
+            reply["citations"] = old
+            reply["core_note"] = "CITATION_UNSUPPORTED"
+        elif check["verified_pages"] == 0 and check["mentioned_urls"]:
+            reply["core_note"] = "CITATION_UNSUPPORTED"
     known = set().union(*(_evidence_numbers(s) for s in sent))
     checked_text = reply["model_text"]
     # A faithfully rendered observation date is metadata the model actually received.
